@@ -46,7 +46,7 @@ export const bankLabel = (bankName: string) =>
 
 /* istanbul ignore next */
 export const getFakeAmount = (min: number = 1000, max: number = 50000) =>
-  parseInt(faker.finance.amount(min, max), 10);
+  parseInt(faker.finance.amount({ min, max }), 10);
 
 // Money is kept in cents, but the screen shows whole dollars ($512, not $512.00): deposits and transfers are whole
 // dollars only. If a value ever has cents, they are still shown ($512.5) so nothing is hidden.

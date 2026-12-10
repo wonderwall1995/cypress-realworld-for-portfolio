@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { closeStreamsOfSession } from "./notification-stream";
 import passport from "passport";
-import express, { Request, Response } from "express";
+import express, { NextFunction, Request, Response } from "express";
 import { User } from "@rwa/shared";
 import { getUserByUsername, getUserById } from "./user-db";
 import { omitPassword } from "./user-response";
@@ -63,12 +63,13 @@ router.post("/login", passport.authenticate("local"), (req: Request, res: Respon
   res.send({ user: omitPassword(req.user) });
 });
 
-router.post("/logout", (req: Request, res: Response): void => {
+router.post("/logout", (req: Request, res: Response, next: NextFunction): void => {
   closeStreamsOfSession(req.sessionID); // live notification streams of this login end with it
   res.clearCookie("connect.sid");
-  req.logout(() => res.redirect("/"));
-  req.session!.destroy(function (err) {
-    res.redirect("/");
+  // passport 0.6+ logs out asynchronously (it regenerates the session), so destroy the session only after it finishes
+  req.logout((err) => {
+    if (err) return next(err);
+    req.session!.destroy(() => res.redirect("/"));
   });
 });
 

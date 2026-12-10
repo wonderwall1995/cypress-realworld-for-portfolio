@@ -2,19 +2,21 @@ import "./load-env";
 import { set } from "lodash";
 import { Request, Response, NextFunction } from "express";
 import { validationResult } from "express-validator";
-import jwt from "express-jwt";
+import { expressjwt, GetVerificationKey, Params } from "express-jwt";
 import jwksRsa from "jwks-rsa";
 
 // @ts-ignore
 import OktaJwtVerifier from "@okta/jwt-verifier";
 
-const auth0JwtConfig = {
+const auth0JwtConfig: Params = {
+  // express-jwt 7+ puts the token payload on req.auth by default; keep req.user as before.
+  requestProperty: "user",
   secret: jwksRsa.expressJwtSecret({
     cache: true,
     rateLimit: true,
     jwksRequestsPerMinute: 5,
     jwksUri: `https://${process.env.VITE_AUTH0_DOMAIN}/.well-known/jwks.json`,
-  }),
+  }) as GetVerificationKey,
 
   // Validate the audience and the issuer.
   audience: process.env.VITE_AUTH0_AUDIENCE,
@@ -31,13 +33,15 @@ const oktaJwtVerifier = new OktaJwtVerifier({
     cid: process.env.VITE_OKTA_CLIENTID,
   },
 });
-const googleJwtConfig = {
+const googleJwtConfig: Params = {
+  // express-jwt 7+ puts the token payload on req.auth by default; keep req.user as before.
+  requestProperty: "user",
   secret: jwksRsa.expressJwtSecret({
     cache: true,
     rateLimit: true,
     jwksRequestsPerMinute: 5,
     jwksUri: "https://www.googleapis.com/oauth2/v3/certs",
-  }),
+  }) as GetVerificationKey,
 
   // Validate the audience and the issuer.
   audience: process.env.VITE_GOOGLE_CLIENTID,
@@ -80,18 +84,22 @@ export const verifyOktaToken = (req: Request, res: Response, next: NextFunction)
 // The fallback is the placeholder id of the mock aws-exports (apps/web/scripts/mock-aws-exports.js).
 const userPoolId = process.env.AWS_COGNITO_USER_POOL_ID || "us-east-1_abcdefghi";
 const region = userPoolId.split("_")[0];
-const awsCognitoJwtConfig = {
+const awsCognitoJwtConfig: Params = {
+  // express-jwt 7+ puts the token payload on req.auth by default; keep req.user as before.
+  requestProperty: "user",
   secret: jwksRsa.expressJwtSecret({
     jwksUri: `https://cognito-idp.${region}.amazonaws.com/${userPoolId}/.well-known/jwks.json`,
-  }),
+  }) as GetVerificationKey,
 
   issuer: `https://cognito-idp.${region}.amazonaws.com/${userPoolId}`,
   algorithms: ["RS256"],
 };
 
-export const checkAuth0Jwt = jwt(auth0JwtConfig).unless({ path: ["/api/testData/*"] });
-export const checkCognitoJwt = jwt(awsCognitoJwtConfig).unless({ path: ["/api/testData/*"] });
-export const checkGoogleJwt = jwt(googleJwtConfig).unless({ path: ["/api/testData/*"] });
+export const checkAuth0Jwt = expressjwt(auth0JwtConfig).unless({ path: ["/api/testData/*"] });
+export const checkCognitoJwt = expressjwt(awsCognitoJwtConfig).unless({
+  path: ["/api/testData/*"],
+});
+export const checkGoogleJwt = expressjwt(googleJwtConfig).unless({ path: ["/api/testData/*"] });
 
 export const ensureAuthenticated = (req: Request, res: Response, next: NextFunction) => {
   if (req.isAuthenticated()) {
