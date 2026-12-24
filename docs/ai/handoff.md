@@ -1,5 +1,20 @@
 # 인수인계
 
+## 2026-12-24 Claude — REQ-0003 대출 기능과 PR
+
+- 작업·세션: [REQ-0003](tasks/REQ-0003/README.md), [Claude 세션](tasks/REQ-0003/sessions/2026-12-24_092017_UTC_claude_4fe8476f.md).
+- 목표: 대출 상품 3개를 추가하고, 다른 QA 툴의 감지 대상으로 쓸 PR을 병합 없이 연다.
+- 작업 폴더·브랜치·기준 커밋: 저장소 루트, `feat/loan`, 기준 main `49b3802`, 기능 커밋 `24fe094`.
+- 진행 상태: 완료. PR [#16](https://github.com/wonderwall1995/cypress-realworld-for-portfolio/pull/16) 열림, main 병합 안 함.
+- 결정 사항: 상품은 코드 상수, DB는 `loans` 테이블 하나. 상환·심사 없음. 버전 상향 없음.
+- 완료한 변경: DB·API·화면·E2E·문서. 목록은 세션 기록 참조.
+- 미커밋 파일·사용자 기존 변경: 기존 사용자 변경 없음. verify가 만든 `docs/ai/verification.json`은 커밋하지 않음.
+- 검증 명령·결과: chromium E2E 11건 통과, API 단위 275 통과·9 실패(변경 전에도 실패), types·build 통과. harness verify는 기존 항목과 parse5 새 권고로 실패.
+- 미검증 항목·제약: firefox·mobile-chrome, `pnpm test:run`, 브라우저 안 시연, 배포 서버.
+- 시도했지만 안 된 것: 없음.
+- 남은 작업: QA 툴의 PR 감지 확인(사용자), parse5 권고와 기존 단위 시험 실패 정리(별도 작업).
+- 다음 시작점: PR #16. main으로 전환하면 `pnpm prisma:generate`를 다시 실행한다.
+
 ## 2026-12-17 Codex — REQ-0002 README 불필요한 서술 삭제
 
 - 작업·세션: [REQ-0002](tasks/REQ-0002/README.md), [Codex 세션](tasks/REQ-0002/sessions/2026-12-17_053703_UTC_codex_9b6e8d4a.md).
