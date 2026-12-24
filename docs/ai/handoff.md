@@ -1,5 +1,20 @@
 # 인수인계
 
+## 2026-12-24 Claude — REQ-0005 대출 이자, 상환 내역, 상품·은행 DB 이전
+
+- 작업·세션: [REQ-0005](tasks/REQ-0005/README.md), [Claude 세션](tasks/REQ-0005/sessions/2026-12-24_103441_UTC_claude_b1647153.md).
+- 목표: 이자와 상환 내역을 만들고 상품·은행을 DB로 옮겨 PR #16에 추가한다.
+- 작업 폴더·브랜치·기준 커밋: 저장소 루트, `feat/loan`, 기준 `8c9917b`, 기능 커밋 `26df2e7`.
+- 진행 상태: 완료. PR [#16](https://github.com/wonderwall1995/cypress-realworld-for-portfolio/pull/16) 열림, main 병합 안 함.
+- 결정 사항: 이자는 기간을 고르면 확정되고 이자부터 갚는다. 상품·은행·상환 내역은 DB에 있다. 011과 012는 임시 번호. 버전 상향 없음.
+- 완료한 변경: DB·API·화면·E2E·문서. 개발 DB(`rwa-farm-postgres`)에 대출 마이그레이션 3개 적용과 재시작.
+- 미커밋 파일·사용자 기존 변경: 기존 사용자 변경 없음. `docs/ai/verification.json`은 커밋하지 않음.
+- 검증 명령·결과: chromium E2E 13건 통과, API 단위 278 통과·9 실패(변경 전에도 실패), types·build 통과. harness verify는 기존 항목과 parse5 권고로 실패.
+- 미검증 항목·제약: firefox·mobile-chrome, `pnpm test:run`, 브라우저 안 시연, 배포 서버.
+- 시도했지만 안 된 것: 없음.
+- 남은 작업: QA 툴의 PR 감지 확인과 011·012의 최종 번호(사용자), parse5 권고와 기존 단위 시험 실패 정리(별도 작업).
+- 다음 시작점: PR #16. main으로 전환하면 `pnpm prisma:generate`를 다시 실행한다.
+
 ## 2026-12-24 Claude — REQ-0004 대출 계좌와 상환
 
 - 작업·세션: [REQ-0004](tasks/REQ-0004/README.md), [Claude 세션](tasks/REQ-0004/sessions/2026-12-24_101118_UTC_claude_ea1143f7.md).
