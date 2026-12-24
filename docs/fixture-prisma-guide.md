@@ -349,7 +349,7 @@ final_test_report (뷰)     두 보고, 최종 결과, 버전을 번호마다 1�
 | testschema 테이블 8개와 뷰 1개 (2026-11-24 다시 만듦) | 만듦. 로컬 개발 DB에 적용함 |
 | EC2 서버 DB에 적용 | 안 함 |
 | 서버 API (3.15) | 만듦. app.ts는 Prisma client가 TestFixturePerson을 알 때만 연결한다. 옛 client로 도는 서버는 404로 답한다 (prisma generate 뒤 다시 켜야 한다) |
-| Fixture 규칙 목록 (서버) | `apps/api/src/test-fixture-rules.ts`. 이름표는 auth, bank-account, deposit, transfer, transaction-detail, transaction-filter, user-settings, transaction-visibility, notifications, login-logout, loan |
+| Fixture 규칙 목록 (서버) | `apps/api/src/test-fixture-rules.ts`. 이름표는 auth, bank-account, deposit, transfer, transaction-detail, transaction-filter, user-settings, transaction-visibility, notifications, login-logout, loan, loan-repayment |
 | `starter.spec.ts`, `finisher.spec.ts`, 기록기(`tests/test-run-reporter.ts`) | 만듦. 기록기는 결과와 멈춤을 보낸다 |
 | Chrome 하나로 정식 실행 (`pnpm test:run`) | 만듦. 전체 실행만 받는다 |
 | Web spec을 Fixture에 연결 | 000~009 모두 함 (2026-11-24) |

@@ -2,10 +2,10 @@
 
 import express from "express";
 
-import { getLoansByUserId, takeLoan } from "./loan-service";
+import { getLoansByUserId, repayLoan, takeLoan } from "./loan-service";
 import { asyncHandler } from "./async-handler";
 import { ensureAuthenticated, validateMiddleware } from "./helpers";
-import { isLoanValidator } from "./validators";
+import { isLoanRepaymentValidator, isLoanValidator, shortIdValidation } from "./validators";
 const router = express.Router();
 
 // Routes
@@ -25,10 +25,22 @@ router.post(
   ensureAuthenticated,
   validateMiddleware(isLoanValidator),
   asyncHandler(async (req, res) => {
-    const { product, bankAccountId, amount } = req.body;
+    const { product, bankName, bankAccountId, amount } = req.body;
     res
       .status(201)
-      .json({ loan: await takeLoan(req.user?.id!, { product, bankAccountId, amount }) });
+      .json({ loan: await takeLoan(req.user?.id!, { product, bankName, bankAccountId, amount }) });
+  })
+);
+
+//POST /loans/:loanId/repayments (scoped-user) - pays a part or all of what is still owed
+router.post(
+  "/:loanId/repayments",
+  ensureAuthenticated,
+  validateMiddleware([shortIdValidation("loanId"), ...isLoanRepaymentValidator]),
+  asyncHandler(async (req, res) => {
+    const { bankAccountId, amount } = req.body;
+    const loan = await repayLoan(req.user?.id!, req.params.loanId, { bankAccountId, amount });
+    res.status(201).json({ loan });
   })
 );
 

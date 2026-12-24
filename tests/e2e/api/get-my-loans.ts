@@ -1,11 +1,14 @@
 import { expect, Page, test } from "@playwright/test";
 
-/** 대출 한 건 (API가 주는 값 중 시험에 쓰는 것). amount는 센트, annualRateBp는 0.01% 단위다. */
+/** 대출 한 건 (API가 주는 값 중 시험에 쓰는 것). amount(빌린 돈)와 remaining(남은 상환액)은 센트, annualRateBp는 0.01% 단위다. */
 export interface LoanInfo {
   id: string;
   bankAccountId: string;
   product: string;
+  bankName: string;
+  accountNumber: string;
   amount: number;
+  remaining: number;
   annualRateBp: number;
 }
 

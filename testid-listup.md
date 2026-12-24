@@ -4,7 +4,7 @@
 
 - 속성: `data-testid` (Playwright `getByTestId()` 기본 속성)
 - `${...}`가 들어간 id는 동적 값입니다. 접두사로 찾으세요. 예: `[data-testid^="transaction-item-"]`
-- 합계: 파일 49개, test id 253개 (동적 54개)
+- 합계: 파일 50개, test id 262개 (동적 57개)
 - id가 없는 상호작용 요소: 0개 (맨 아래 참고)
 
 ## 사용 예시
@@ -278,6 +278,16 @@ await page.getByTestId("sidenav-signout").click();
 | 122 | `${testIdPrefix}-cancel`   | 동적 (testIdPrefix) | `Button`            | PasswordConfirmDialog | attribute  | onClick, text="취소"               |
 | 125 | `${testIdPrefix}-confirm`  | 동적 (testIdPrefix) | `Button`            | PasswordConfirmDialog | attribute  | onClick                            |
 
+## src/components/RepayLoanDialog.tsx
+
+| 줄  | test id                   | 종류 | 요소        | 컴포넌트        | 연결 방식  | UI 특징              |
+| --- | ------------------------- | ---- | ----------- | --------------- | ---------- | -------------------- |
+| 58  | `loan-repay-dialog`       | 정적 | `Dialog`    | RepayLoanDialog | attribute  | -                    |
+| 72  | `loan-repay-amount-input` | 정적 | `TextField` | RepayLoanDialog | inputProps | onChange             |
+| 85  | `loan-repay-error`        | 정적 | `Alert`     | RepayLoanDialog | attribute  | -                    |
+| 91  | `loan-repay-cancel`       | 정적 | `Button`    | RepayLoanDialog | attribute  | onClick, text="취소" |
+| 94  | `loan-repay-submit`       | 정적 | `Button`    | RepayLoanDialog | attribute  | onClick, text="상환" |
+
 ## src/components/SignInForm.tsx
 
 | 줄  | test id              | 종류 | 요소        | 컴포넌트   | 연결 방식 | UI 특징                    |
@@ -487,19 +497,23 @@ await page.getByTestId("sidenav-signout").click();
 
 | 줄  | test id              | 종류      | 요소        | 컴포넌트       | 연결 방식  | UI 특징              |
 | --- | -------------------- | --------- | ----------- | -------------- | ---------- | -------------------- |
-| 92  | `loan-product-value` | 정적      | `TextField` | LoansContainer | inputProps | onChange             |
-| 108 | `loan-product-${id}` | 동적 (id) | `MenuItem`  | LoansContainer | attribute  | text="· 연 · 한 번에 |
+| 101 | `loan-product-value` | 정적      | `TextField` | LoansContainer | inputProps | onChange             |
+| 117 | `loan-product-${id}` | 동적 (id) | `MenuItem`  | LoansContainer | attribute  | text="· 연 · 한 번에 |
 
             최대" |
 
-| 122 | `loan-go-bankaccounts` | 정적 | `Button` | LoansContainer | attribute | to=/bankaccounts/new, component=${RouterLink}, text="은행 계좌 만들기" |
-| 126 | `loan-amount-input` | 정적 | `TextField` | LoansContainer | inputProps | onChange |
-| 139 | `loan-submit` | 정적 | `Button` | LoansContainer | attribute | onClick, text="대출 받기" |
-| 148 | `loan-error` | 정적 | `Alert` | LoansContainer | attribute | - |
-| 153 | `loan-done` | 정적 | `Alert` | LoansContainer | attribute | - |
-| 161 | `loan-empty` | 정적 | `Typography` | LoansContainer | attribute | text="받은 대출이 없습니다" |
-| 165 | `loan-list` | 정적 | `List` | LoansContainer | attribute | - |
-| 167 | `loan-item-${loan.id}` | 동적 (loan.id) | `ListItem` | LoansContainer | attribute | - |
+| 123 | `loan-bank-value` | 정적 | `TextField` | LoansContainer | inputProps | onChange |
+| 139 | `loan-bank-${bank}` | 동적 (bank) | `MenuItem` | LoansContainer | attribute | - |
+| 152 | `loan-go-bankaccounts` | 정적 | `Button` | LoansContainer | attribute | to=/bankaccounts/new, component=${RouterLink}, text="은행 계좌 만들기" |
+| 156 | `loan-amount-input` | 정적 | `TextField` | LoansContainer | inputProps | onChange |
+| 169 | `loan-submit` | 정적 | `Button` | LoansContainer | attribute | onClick, text="대출 받기" |
+| 178 | `loan-error` | 정적 | `Alert` | LoansContainer | attribute | - |
+| 183 | `loan-done` | 정적 | `Alert` | LoansContainer | attribute | - |
+| 191 | `loan-empty` | 정적 | `Typography` | LoansContainer | attribute | text="받은 대출이 없습니다" |
+| 195 | `loan-list` | 정적 | `List` | LoansContainer | attribute | - |
+| 197 | `loan-item-${loan.id}` | 동적 (loan.id) | `ListItem` | LoansContainer | attribute | - |
+| 204 | `loan-remaining-${loan.id}` | 동적 (loan.id) | `Typography` | LoansContainer | attribute | - |
+| 213 | `loan-repay-${loan.id}` | 동적 (loan.id) | `Button` | LoansContainer | attribute | onClick, text="상환" |
 
 ## src/containers/PrivateRoutesContainer.tsx
 

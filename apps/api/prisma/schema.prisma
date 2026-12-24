@@ -203,7 +203,8 @@ model BankTransferLog {
   @@schema("public")
 }
 
-// A loan a member took. The money is paid out as a deposit (bankTransferId). There is no repayment.
+// A loan is an account at a bank that holds the debt. The money itself is paid into bankAccountId (bankTransferId).
+// Repayments are withdrawals from a bank account; they lower "remaining" until it is 0.
 model Loan {
   id             String      @id
   uuid           String      @unique
@@ -211,7 +212,11 @@ model Loan {
   bankAccountId  String
   bankTransferId String
   product        LoanProduct
+  bankName       String // where the loan account is
+  accountNumber  String // of the loan account, made by the server
   amount         Int // cents
+  remaining      Int // cents still owed
+  repaidAt       DateTime? // when remaining became 0
   annualRateBp   Int // yearly rate when the loan was taken, 1/100 of a percent
   createdAt      DateTime
   modifiedAt     DateTime

@@ -12,11 +12,18 @@ export const LOAN_PRODUCTS: Record<
 
 export const LOAN_PRODUCT_IDS = Object.keys(LOAN_PRODUCTS) as LoanProductId[];
 
+/** The banks a loan can be taken from. Made-up names. */
+export const LOAN_BANKS = ["KP국민은행", "신환은행", "우리들은행", "하라은행", "카카우뱅크"];
+
 /** Whole dollars, from 1 to the most that one loan of this product can be. */
 export const isValidLoanDollars = (product: LoanProductId, value: unknown): value is number =>
   Number.isInteger(value) &&
   (value as number) >= 1 &&
   (value as number) <= LOAN_PRODUCTS[product].maxDollars;
+
+/** Whole dollars, from 1 to what is still owed. */
+export const isValidRepaymentDollars = (remainingCents: number, value: unknown): value is number =>
+  Number.isInteger(value) && (value as number) >= 1 && (value as number) * 100 <= remainingCents;
 
 /** 380 -> "3.8%" */
 export const formatRate = (annualRateBp: number) => `${annualRateBp / 100}%`;
