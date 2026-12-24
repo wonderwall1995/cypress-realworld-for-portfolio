@@ -4,7 +4,7 @@
 
 - 속성: `data-testid` (Playwright `getByTestId()` 기본 속성)
 - `${...}`가 들어간 id는 동적 값입니다. 접두사로 찾으세요. 예: `[data-testid^="transaction-item-"]`
-- 합계: 파일 50개, test id 262개 (동적 57개)
+- 합계: 파일 51개, test id 272개 (동적 60개)
 - id가 없는 상호작용 요소: 0개 (맨 아래 참고)
 
 ## 사용 예시
@@ -217,6 +217,18 @@ await page.getByTestId("sidenav-signout").click();
 | --- | --------------------- | ---- | ------ | --------- | --------- | ------- |
 | 35  | `empty-list-header`   | 정적 | `Grid` | EmptyList | attribute | -       |
 | 41  | `empty-list-children` | 정적 | `Box`  | EmptyList | attribute | -       |
+
+## src/components/LoanHistoryDialog.tsx
+
+| 줄  | test id                     | 종류        | 요소         | 컴포넌트          | 연결 방식 | UI 특징                       |
+| --- | --------------------------- | ----------- | ------------ | ----------------- | --------- | ----------------------------- |
+| 37  | `loan-history-dialog`       | 정적        | `Dialog`     | LoanHistoryDialog | attribute | -                             |
+| 40  | `loan-history-summary`      | 정적        | `Typography` | LoanHistoryDialog | attribute | text="· 원금 · 이자"          |
+| 45  | `loan-history-error`        | 정적        | `Alert`      | LoanHistoryDialog | attribute | -                             |
+| 50  | `loan-history-empty`        | 정적        | `Typography` | LoanHistoryDialog | attribute | text="상환한 내역이 없습니다" |
+| 54  | `loan-history-list`         | 정적        | `List`       | LoanHistoryDialog | attribute | -                             |
+| 56  | `loan-history-item-${r.id}` | 동적 (r.id) | `ListItem`   | LoanHistoryDialog | attribute | -                             |
+| 66  | `loan-history-close`        | 정적        | `Button`     | LoanHistoryDialog | attribute | onClick, text="닫기"          |
 
 ## src/components/MainLayout.tsx
 
@@ -495,25 +507,25 @@ await page.getByTestId("sidenav-signout").click();
 
 ## src/containers/LoansContainer.tsx
 
-| 줄  | test id              | 종류      | 요소        | 컴포넌트       | 연결 방식  | UI 특징              |
-| --- | -------------------- | --------- | ----------- | -------------- | ---------- | -------------------- |
-| 101 | `loan-product-value` | 정적      | `TextField` | LoansContainer | inputProps | onChange             |
-| 117 | `loan-product-${id}` | 동적 (id) | `MenuItem`  | LoansContainer | attribute  | text="· 연 · 한 번에 |
-
-            최대" |
-
-| 123 | `loan-bank-value` | 정적 | `TextField` | LoansContainer | inputProps | onChange |
-| 139 | `loan-bank-${bank}` | 동적 (bank) | `MenuItem` | LoansContainer | attribute | - |
-| 152 | `loan-go-bankaccounts` | 정적 | `Button` | LoansContainer | attribute | to=/bankaccounts/new, component=${RouterLink}, text="은행 계좌 만들기" |
-| 156 | `loan-amount-input` | 정적 | `TextField` | LoansContainer | inputProps | onChange |
-| 169 | `loan-submit` | 정적 | `Button` | LoansContainer | attribute | onClick, text="대출 받기" |
-| 178 | `loan-error` | 정적 | `Alert` | LoansContainer | attribute | - |
-| 183 | `loan-done` | 정적 | `Alert` | LoansContainer | attribute | - |
-| 191 | `loan-empty` | 정적 | `Typography` | LoansContainer | attribute | text="받은 대출이 없습니다" |
-| 195 | `loan-list` | 정적 | `List` | LoansContainer | attribute | - |
-| 197 | `loan-item-${loan.id}` | 동적 (loan.id) | `ListItem` | LoansContainer | attribute | - |
-| 204 | `loan-remaining-${loan.id}` | 동적 (loan.id) | `Typography` | LoansContainer | attribute | - |
-| 213 | `loan-repay-${loan.id}` | 동적 (loan.id) | `Button` | LoansContainer | attribute | onClick, text="상환" |
+| 줄  | test id                     | 종류           | 요소         | 컴포넌트       | 연결 방식  | UI 특징                                                                |
+| --- | --------------------------- | -------------- | ------------ | -------------- | ---------- | ---------------------------------------------------------------------- |
+| 121 | `loan-product-value`        | 정적           | `TextField`  | LoansContainer | inputProps | onChange                                                               |
+| 133 | `loan-product-${p.id}`      | 동적 (p.id)    | `MenuItem`   | LoansContainer | attribute  | text="· 연 · 한 번에 최대"                                             |
+| 139 | `loan-bank-value`           | 정적           | `TextField`  | LoansContainer | inputProps | onChange                                                               |
+| 151 | `loan-bank-${name}`         | 동적 (name)    | `MenuItem`   | LoansContainer | attribute  | -                                                                      |
+| 156 | `loan-term-value`           | 정적           | `TextField`  | LoansContainer | inputProps | onChange                                                               |
+| 168 | `loan-term-${months}`       | 동적 (months)  | `MenuItem`   | LoansContainer | attribute  | text="개월"                                                            |
+| 181 | `loan-go-bankaccounts`      | 정적           | `Button`     | LoansContainer | attribute  | to=/bankaccounts/new, component=${RouterLink}, text="은행 계좌 만들기" |
+| 185 | `loan-amount-input`         | 정적           | `TextField`  | LoansContainer | inputProps | onChange                                                               |
+| 203 | `loan-submit`               | 정적           | `Button`     | LoansContainer | attribute  | onClick, text="대출 받기"                                              |
+| 212 | `loan-error`                | 정적           | `Alert`      | LoansContainer | attribute  | -                                                                      |
+| 217 | `loan-done`                 | 정적           | `Alert`      | LoansContainer | attribute  | -                                                                      |
+| 225 | `loan-empty`                | 정적           | `Typography` | LoansContainer | attribute  | text="받은 대출이 없습니다"                                            |
+| 229 | `loan-list`                 | 정적           | `List`       | LoansContainer | attribute  | -                                                                      |
+| 231 | `loan-item-${loan.id}`      | 동적 (loan.id) | `ListItem`   | LoansContainer | attribute  | -                                                                      |
+| 238 | `loan-remaining-${loan.id}` | 동적 (loan.id) | `Typography` | LoansContainer | attribute  | -                                                                      |
+| 246 | `loan-history-${loan.id}`   | 동적 (loan.id) | `Button`     | LoansContainer | attribute  | onClick, text="내역"                                                   |
+| 254 | `loan-repay-${loan.id}`     | 동적 (loan.id) | `Button`     | LoansContainer | attribute  | onClick, text="상환"                                                   |
 
 ## src/containers/PrivateRoutesContainer.tsx
 

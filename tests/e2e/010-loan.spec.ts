@@ -43,7 +43,7 @@ import { goToMain } from "./common/go-to-main";
 import { fillLoan, takeLoan } from "./common/take-loan";
 import { random } from "./fixture/random";
 
-// 대출 상품: 이름, 한 번에 받을 수 있는 최대 금액(달러), 연 금리(0.01% 단위), 이 시험에서 고를 은행. 앱의 값을 가져오지 않고 기대값으로 따로 적는다
+// 대출 상품: 이름, 한 번에 받을 수 있는 최대 금액(달러), 연 금리(0.01% 단위), 이 시험에서 고를 은행과 기간(개월). 앱의 값을 가져오지 않고 기대값으로 따로 적는다
 const PRODUCTS = [
   {
     id: "mortgage",
@@ -51,9 +51,24 @@ const PRODUCTS = [
     maxDollars: 500_000,
     annualRateBp: 380,
     bankName: "신환은행",
+    termMonths: 12,
   },
-  { id: "credit", name: "신용대출", maxDollars: 50_000, annualRateBp: 590, bankName: "하라은행" },
-  { id: "sunshine", name: "햇살론", maxDollars: 15_000, annualRateBp: 890, bankName: "카카우뱅크" },
+  {
+    id: "credit",
+    name: "신용대출",
+    maxDollars: 50_000,
+    annualRateBp: 590,
+    bankName: "하라은행",
+    termMonths: 24,
+  },
+  {
+    id: "sunshine",
+    name: "햇살론",
+    maxDollars: 15_000,
+    annualRateBp: 890,
+    bankName: "카카우뱅크",
+    termMonths: 36,
+  },
 ];
 
 test("10. 대출: 세 상품의 대출이 고른 계좌에 입금되고, 한도를 벗어난 대출은 거절된다", async ({
@@ -78,10 +93,11 @@ test("10. 대출: 세 상품의 대출이 고른 계좌에 입금되고, 한도�
     expect((await getMyLoansWithApi(page)).length).toBe(expectedLoans);
   };
 
-  for (const { id, name, maxDollars, annualRateBp, bankName } of PRODUCTS) {
+  for (const { id, name, maxDollars, annualRateBp, bankName, termMonths } of PRODUCTS) {
+    const choice = { product: id, bankName, termMonths, accountId: chosen.id };
     // 1) 최소(1달러), 구간 안(무작위), 최대 금액의 대출을 받는다
     for (const dollars of [1, random(2, maxDollars - 1), maxDollars]) {
-      await takeLoan(page, id, bankName, chosen.id, dollars);
+      await takeLoan(page, choice, dollars);
       expectedCents += dollars * 100;
       expectedLoans += 1;
       await expectServerState();
@@ -94,8 +110,10 @@ test("10. 대출: 세 상품의 대출이 고른 계좌에 입금되고, 한도�
         dollars * 100,
         annualRateBp,
       ]);
-      // 서버 판정: 고른 은행에 대출 계좌가 생기고, 받은 금액 전체가 남은 상환액이다
-      expect([loan.bankName, loan.remaining]).toEqual([bankName, dollars * 100]);
+      // 서버 판정: 고른 은행과 기간의 대출 계좌가 생기고, 원금과 이자가 남은 상환액이다 (이자 금액 자체는 012가 시험한다)
+      expect([loan.bankName, loan.termMonths]).toEqual([bankName, termMonths]);
+      expect(loan.interest > 0).toBe(true);
+      expect(loan.remaining).toBe(loan.amount + loan.interest);
       expect(/^\d{12}$/.test(loan.accountNumber)).toBe(true);
       // 화면 판정: 내 대출 목록에 상품 이름과 금액이 보이고, 사이드바 잔액이 늘었다
       await expect(page.getByTestId(`loan-title-${loan.id}`)).toHaveText(
@@ -106,7 +124,7 @@ test("10. 대출: 세 상품의 대출이 고른 계좌에 입금되고, 한도�
 
     // 2) 경계 바로 바깥(0달러, 최대 + 1달러)은 화면에서 버튼이 꺼지고 이유가 보인다
     for (const amountText of ["0", String(maxDollars + 1)]) {
-      await fillLoan(page, id, bankName, chosen.id, amountText);
+      await fillLoan(page, choice, amountText);
       await expect(page.getByTestId("loan-submit")).toBeDisabled();
       await expect(page.getByTestId("loan-amount-help")).toContainText(
         `${maxDollars.toLocaleString("en-US")} 이하`
@@ -117,7 +135,7 @@ test("10. 대출: 세 상품의 대출이 고른 계좌에 입금되고, 한도�
     const answered: number[] = [];
     for (const amount of [-1, 0, 1.5, maxDollars + 1]) {
       const response = await page.request.post("/api/loans", {
-        data: { product: id, bankName, bankAccountId: chosen.id, amount },
+        data: { product: id, bankName, termMonths, bankAccountId: chosen.id, amount },
       });
       answered.push(response.status());
     }
@@ -125,12 +143,20 @@ test("10. 대출: 세 상품의 대출이 고른 계좌에 입금되고, 한도�
     await expectServerState();
   }
 
-  // 4) 없는 상품과 없는 은행도 거절한다
-  const valid = { product: "credit", bankName: "신환은행", bankAccountId: chosen.id, amount: 1 };
-  for (const wrong of [{ product: "car" }, { bankName: "없는은행" }]) {
-    const unknown = await page.request.post("/api/loans", { data: { ...valid, ...wrong } });
-    expect(unknown.status()).toBe(422);
+  // 4) 없는 상품과 없는 은행(400), 고를 수 없는 기간(422)도 거절한다
+  const valid = {
+    product: "credit",
+    bankName: "신환은행",
+    termMonths: 12,
+    bankAccountId: chosen.id,
+    amount: 1,
+  };
+  const refused: number[] = [];
+  for (const wrong of [{ product: "car" }, { bankName: "없는은행" }, { termMonths: 13 }]) {
+    const response = await page.request.post("/api/loans", { data: { ...valid, ...wrong } });
+    refused.push(response.status());
   }
+  expect(refused).toEqual([400, 400, 422]);
   await expectServerState();
 
   // 5) 프로필 잔액은 계좌 금액의 합이고, 이 시험이 받은 대출의 합과 같다

@@ -4,8 +4,7 @@ import { TransactionStatus, DefaultPrivacyLevel, NotificationsType } from "@rwa/
 import { includes } from "lodash/fp";
 import {
   ACCOUNT_NUMBER_PATTERN,
-  LOAN_BANKS,
-  LOAN_PRODUCT_IDS,
+  LOAN_TERMS_MONTHS,
   MAX_AMOUNT_DOLLARS,
   MAX_BALANCE_CENTS,
   PHONE_NUMBER_PATTERN,
@@ -38,10 +37,11 @@ export const isBankTransferValidator = [
   body("type").isIn(["deposit", "withdrawal"]),
 ];
 
-// POST /loans: the most a product allows is checked in loan-service.ts
+// POST /loans: the product, the bank and the most a product allows are in the database (loan-service.ts)
 export const isLoanValidator = [
-  body("product").isIn(LOAN_PRODUCT_IDS),
-  body("bankName").isIn(LOAN_BANKS),
+  body("product").isString().notEmpty().bail(),
+  body("bankName").isString().notEmpty(),
+  body("termMonths").isIn(LOAN_TERMS_MONTHS).toInt(),
   body("bankAccountId").custom(isShortId),
   body("amount").isInt({ min: 1 }).toInt(),
 ];

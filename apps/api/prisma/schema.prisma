@@ -43,14 +43,6 @@ enum BankTransferStatus {
   @@schema("public")
 }
 
-enum LoanProduct {
-  mortgage
-  credit
-  sunshine
-
-  @@schema("public")
-}
-
 model User {
   id                  String        @id
   uuid                String        @unique
@@ -203,26 +195,76 @@ model BankTransferLog {
   @@schema("public")
 }
 
+// What a member can borrow. A change of a rate counts for new loans only (a loan keeps its own rate).
+model LoanProduct {
+  id           String @id
+  name         String
+  maxDollars   Int // the most one loan can be
+  annualRateBp Int // yearly rate, 1/100 of a percent
+  sortOrder    Int
+
+  loans Loan[]
+
+  @@map("loan_products")
+  @@schema("public")
+}
+
+// The banks a loan can be taken from
+model LoanBank {
+  name      String @id
+  sortOrder Int
+
+  loans Loan[]
+
+  @@map("loan_banks")
+  @@schema("public")
+}
+
 // A loan is an account at a bank that holds the debt. The money itself is paid into bankAccountId (bankTransferId).
 // Repayments are withdrawals from a bank account; they lower "remaining" until it is 0.
 model Loan {
-  id             String      @id
-  uuid           String      @unique
+  id             String    @id
+  uuid           String    @unique
   userId         String
   bankAccountId  String
   bankTransferId String
-  product        LoanProduct
+  product        String
   bankName       String // where the loan account is
   accountNumber  String // of the loan account, made by the server
   amount         Int // cents
-  remaining      Int // cents still owed
+  termMonths     Int
+  interest       Int // cents, of the whole term, fixed when the loan was taken
+  remaining      Int // cents still owed, principal and interest
   repaidAt       DateTime? // when remaining became 0
   annualRateBp   Int // yearly rate when the loan was taken, 1/100 of a percent
   createdAt      DateTime
   modifiedAt     DateTime
 
+  loanProduct LoanProduct     @relation(fields: [product], references: [id], onDelete: Restrict)
+  bank        LoanBank        @relation(fields: [bankName], references: [name], onDelete: Restrict)
+  repayments  LoanRepayment[]
+
   @@index([userId])
   @@map("loans")
+  @@schema("public")
+}
+
+// Append-only: one row per repayment. amount = interest + principal, the interest is paid first.
+model LoanRepayment {
+  id             String   @id
+  loanId         String
+  bankAccountId  String // the account that paid
+  bankTransferId String // the withdrawal that paid it
+  amount         Int // cents
+  interest       Int
+  principal      Int
+  remainingAfter Int // cents still owed after it
+  createdAt      DateTime
+
+  loan Loan @relation(fields: [loanId], references: [id], onDelete: Restrict)
+
+  @@index([loanId])
+  @@map("loan_repayments")
   @@schema("public")
 }
 

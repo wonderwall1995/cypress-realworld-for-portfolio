@@ -142,6 +142,7 @@ export const FIXTURE_RULES: Record<string, TestCaseRule> = {
   "login-logout": { code: "09", people: ["A", "B"] },
   loan: { code: "10", people: ["A"] },
   "loan-repayment": { code: "11", people: ["A"] },
+  "loan-history": { code: "12", people: ["A"] },
 };
 
 const PLATFORM_MARK = { web: "w", app: "a" } as const;

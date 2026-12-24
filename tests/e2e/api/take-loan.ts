@@ -7,7 +7,13 @@ import { LoanInfo } from "./get-my-loans";
  */
 export async function takeLoanWithApi(
   page: Page,
-  input: { product: string; bankName: string; bankAccountId: string; amount: number }
+  input: {
+    product: string;
+    bankName: string;
+    termMonths: number;
+    bankAccountId: string;
+    amount: number;
+  }
 ): Promise<LoanInfo> {
   return test.step("[api] takeLoanWithApi", async () => {
     const response = await page.request.post("/api/loans", { data: input });

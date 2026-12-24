@@ -47,7 +47,9 @@ import { openRepayLoan, repayLoan } from "./common/repay-loan";
 import { random } from "./fixture/random";
 
 const LOAN_DOLLARS = 1000; // 갚아 나갈 대출
+const LOAN_OWED = 1059; // 이자 59달러를 더한 금액 (연 5.9%, 12개월)
 const OTHER_DOLLARS = 500; // 건드리지 않는 대출. 상환이 고른 대출에만 적용되는지 본다
+const OTHER_OWED = 545; // 이자 45달러를 더한 금액 (연 8.9%, 12개월, 1달러 단위로 올림)
 
 // 번호 11은 임시다
 test("11. 대출 상환: 대출 계좌는 다 갚을 때까지 남은 금액을 보여 주고, 잘못된 상환은 거절된다", async ({
@@ -60,30 +62,32 @@ test("11. 대출 상환: 대출 계좌는 다 갚을 때까지 남은 금액을 
   const other = await takeLoanWithApi(page, {
     product: "sunshine",
     bankName: "카카우뱅크",
+    termMonths: 12,
     bankAccountId: rich.id,
     amount: OTHER_DOLLARS,
   });
   const loan = await takeLoanWithApi(page, {
     product: "credit",
     bankName: "신환은행",
+    termMonths: 12,
     bankAccountId: rich.id,
     amount: LOAN_DOLLARS,
   });
   await page.reload(); // API로 받은 대출금을 사이드바가 다시 읽게 한다
   await page.goto("/loans");
 
-  let owed = LOAN_DOLLARS; // 남아 있어야 할 상환액(달러)
+  let owed = LOAN_OWED; // 남아 있어야 할 상환액(달러)
   let balance = LOAN_DOLLARS + OTHER_DOLLARS; // 갚는 계좌에 있어야 할 금액(달러)
 
   // 남은 상환액과 계좌 금액이 기대와 같은지 화면과 서버에서 본다. 다른 대출은 그대로여야 한다
   const expectState = async () => {
     await expectLoanAccountOnScreen(page, loan, owed * 100);
-    await expectLoanAccountOnScreen(page, other, OTHER_DOLLARS * 100);
+    await expectLoanAccountOnScreen(page, other, OTHER_OWED * 100);
     await expectProfileBalanceOnScreen(page, balance * 100);
 
     const loans = await getMyLoansWithApi(page);
     expect(loans.find(({ id }) => id === loan.id)!.remaining).toBe(owed * 100);
-    expect(loans.find(({ id }) => id === other.id)!.remaining).toBe(OTHER_DOLLARS * 100);
+    expect(loans.find(({ id }) => id === other.id)!.remaining).toBe(OTHER_OWED * 100);
     expect(await expectProfileBalanceIsAccountSumWithApi(page)).toBe(balance * 100);
   };
   await expectState();

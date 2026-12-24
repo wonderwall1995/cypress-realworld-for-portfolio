@@ -1,29 +1,22 @@
-import { LoanProductId } from "./models";
+/** Rules for loans, used by the API and by the web app. The products and banks themselves are in the database. */
 
-/** The loans a member can take. Used by the API and by the web app. The numbers are made up for the demo. */
-export const LOAN_PRODUCTS: Record<
-  LoanProductId,
-  { name: string; maxDollars: number; annualRateBp: number }
-> = {
-  mortgage: { name: "주택담보대출", maxDollars: 500_000, annualRateBp: 380 },
-  credit: { name: "신용대출", maxDollars: 50_000, annualRateBp: 590 },
-  sunshine: { name: "햇살론", maxDollars: 15_000, annualRateBp: 890 },
-};
+/** How long a loan can run, in months. */
+export const LOAN_TERMS_MONTHS = [12, 24, 36];
 
-export const LOAN_PRODUCT_IDS = Object.keys(LOAN_PRODUCTS) as LoanProductId[];
-
-/** The banks a loan can be taken from. Made-up names. */
-export const LOAN_BANKS = ["KP국민은행", "신환은행", "우리들은행", "하라은행", "카카우뱅크"];
-
-/** Whole dollars, from 1 to the most that one loan of this product can be. */
-export const isValidLoanDollars = (product: LoanProductId, value: unknown): value is number =>
-  Number.isInteger(value) &&
-  (value as number) >= 1 &&
-  (value as number) <= LOAN_PRODUCTS[product].maxDollars;
+/** Whole dollars, from 1 to the most one loan of the product can be. */
+export const isValidLoanDollars = (maxDollars: number, value: unknown): value is number =>
+  Number.isInteger(value) && (value as number) >= 1 && (value as number) <= maxDollars;
 
 /** Whole dollars, from 1 to what is still owed. */
 export const isValidRepaymentDollars = (remainingCents: number, value: unknown): value is number =>
   Number.isInteger(value) && (value as number) >= 1 && (value as number) * 100 <= remainingCents;
+
+/**
+ * The interest of the whole term: principal x yearly rate x years, fixed when the loan is taken.
+ * Rounded up to whole dollars, because repayments are whole dollars. In cents, like every stored amount.
+ */
+export const loanInterestCents = (dollars: number, annualRateBp: number, termMonths: number) =>
+  Math.ceil((dollars * annualRateBp * termMonths) / (10_000 * 12)) * 100;
 
 /** 380 -> "3.8%" */
 export const formatRate = (annualRateBp: number) => `${annualRateBp / 100}%`;

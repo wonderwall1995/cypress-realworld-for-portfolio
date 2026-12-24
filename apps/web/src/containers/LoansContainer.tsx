@@ -17,37 +17,52 @@ import {
   formatRate,
   isValidLoanDollars,
   Loan,
-  LOAN_BANKS,
-  LOAN_PRODUCT_IDS,
-  LOAN_PRODUCTS,
-  LoanProductId,
+  LOAN_TERMS_MONTHS,
+  LoanBank,
+  loanInterestCents,
+  LoanProduct,
 } from "@rwa/shared";
 import AccountSelect, { AccountChoice, toChoice } from "../components/AccountSelect";
+import LoanHistoryDialog from "../components/LoanHistoryDialog";
 import RepayLoanDialog from "../components/RepayLoanDialog";
 import { httpClient } from "../utils/asyncUtils";
 import { API_BASE } from "../utils/apiUtils";
 import { apiErrorText } from "../utils/apiErrors";
 import { BANK_ACCOUNTS_CHANGED } from "../utils/bankAccountEvents";
 
+const displayTestId = (id: string) => ({
+  SelectDisplayProps: { "data-testid": id } as React.HTMLAttributes<HTMLDivElement>,
+});
+
 /** Take a loan (it is paid into one of my bank accounts right away), see my loan accounts and repay them. */
 const LoansContainer: React.FC = () => {
-  const [product, setProduct] = useState<LoanProductId>("mortgage");
-  const [bankName, setBankName] = useState(LOAN_BANKS[0]);
-  const [repaying, setRepaying] = useState<Loan | undefined>();
+  const [products, setProducts] = useState<LoanProduct[]>([]);
+  const [banks, setBanks] = useState<LoanBank[]>([]);
+  const [productId, setProductId] = useState("");
+  const [bankName, setBankName] = useState("");
+  const [termMonths, setTermMonths] = useState(LOAN_TERMS_MONTHS[0]);
   const [accounts, setAccounts] = useState<AccountChoice[] | undefined>();
   const [accountId, setAccountId] = useState("");
   const [amountText, setAmountText] = useState("");
   const [loans, setLoans] = useState<Loan[] | undefined>();
+  const [repaying, setRepaying] = useState<Loan | undefined>();
+  const [showingHistory, setShowingHistory] = useState<Loan | undefined>();
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const [accountsResp, loansResp] = await Promise.all([
+      const [optionsResp, accountsResp, loansResp] = await Promise.all([
+        httpClient.get(`${API_BASE}/loans/options`),
         httpClient.get(`${API_BASE}/bankAccounts`),
         httpClient.get(`${API_BASE}/loans`),
       ]);
+      const options: { products: LoanProduct[]; banks: LoanBank[] } = optionsResp.data;
+      setProducts(options.products);
+      setBanks(options.banks);
+      setProductId((id) => id || (options.products[0]?.id ?? ""));
+      setBankName((name) => name || (options.banks[0]?.name ?? ""));
       const choices: AccountChoice[] = accountsResp.data.results.map(toChoice);
       setAccounts(choices);
       setAccountId((id) => (choices.some((a) => a.id === id) ? id : (choices[0]?.id ?? "")));
@@ -63,13 +78,17 @@ const LoansContainer: React.FC = () => {
     return () => window.removeEventListener(BANK_ACCOUNTS_CHANGED, load);
   }, [load]);
 
-  const { name, maxDollars } = LOAN_PRODUCTS[product];
+  const product = products.find((p) => p.id === productId);
   const amount = Number(amountText);
-  const amountOk = /^\d+$/.test(amountText) && isValidLoanDollars(product, amount);
+  const amountOk =
+    product !== undefined &&
+    /^\d+$/.test(amountText) &&
+    isValidLoanDollars(product.maxDollars, amount);
   const amountError =
-    amountText !== "" && !amountOk
-      ? `1 이상 ${maxDollars.toLocaleString()} 이하의 정수(달러)를 입력하세요`
+    product && amountText !== "" && !amountOk
+      ? `1 이상 ${product.maxDollars.toLocaleString()} 이하의 정수(달러)를 입력하세요`
       : "";
+  const interest = amountOk ? loanInterestCents(amount, product.annualRateBp, termMonths) : 0;
 
   const submit = async () => {
     setBusy(true);
@@ -77,13 +96,14 @@ const LoansContainer: React.FC = () => {
     setDone("");
     try {
       await httpClient.post(`${API_BASE}/loans`, {
-        product,
+        product: productId,
         bankName,
+        termMonths,
         bankAccountId: accountId,
         amount,
       });
       setAmountText("");
-      setDone(`${name} ${formatAmount(amount * 100)}가 입금되었습니다`);
+      setDone(`${product?.name} ${formatAmount(amount * 100)}가 입금되었습니다`);
       // this screen, the sidebar balance and the account list read the new balance
       window.dispatchEvent(new Event(BANK_ACCOUNTS_CHANGED));
     } catch (e) {
@@ -104,19 +124,15 @@ const LoansContainer: React.FC = () => {
         margin="dense"
         size="small"
         label="대출 상품"
-        value={product}
-        onChange={(e) => setProduct(e.target.value as LoanProductId)}
+        value={productId}
+        onChange={(e) => setProductId(e.target.value)}
         inputProps={{ "data-testid": "loan-product-value" }}
-        SelectProps={{
-          SelectDisplayProps: {
-            "data-testid": "loan-product",
-          } as React.HTMLAttributes<HTMLDivElement>,
-        }}
+        SelectProps={displayTestId("loan-product")}
       >
-        {LOAN_PRODUCT_IDS.map((id) => (
-          <MenuItem key={id} value={id} data-testid={`loan-product-${id}`}>
-            {LOAN_PRODUCTS[id].name} · 연 {formatRate(LOAN_PRODUCTS[id].annualRateBp)} · 한 번에
-            최대 {formatAmount(LOAN_PRODUCTS[id].maxDollars * 100)}
+        {products.map((p) => (
+          <MenuItem key={p.id} value={p.id} data-testid={`loan-product-${p.id}`}>
+            {p.name} · 연 {formatRate(p.annualRateBp)} · 한 번에 최대{" "}
+            {formatAmount(p.maxDollars * 100)}
           </MenuItem>
         ))}
       </TextField>
@@ -129,15 +145,28 @@ const LoansContainer: React.FC = () => {
         value={bankName}
         onChange={(e) => setBankName(e.target.value)}
         inputProps={{ "data-testid": "loan-bank-value" }}
-        SelectProps={{
-          SelectDisplayProps: {
-            "data-testid": "loan-bank",
-          } as React.HTMLAttributes<HTMLDivElement>,
-        }}
+        SelectProps={displayTestId("loan-bank")}
       >
-        {LOAN_BANKS.map((bank) => (
-          <MenuItem key={bank} value={bank} data-testid={`loan-bank-${bank}`}>
-            {bank}
+        {banks.map(({ name }) => (
+          <MenuItem key={name} value={name} data-testid={`loan-bank-${name}`}>
+            {name}
+          </MenuItem>
+        ))}
+      </TextField>
+      <TextField
+        select
+        fullWidth
+        margin="dense"
+        size="small"
+        label="대출 기간"
+        value={termMonths}
+        onChange={(e) => setTermMonths(Number(e.target.value))}
+        inputProps={{ "data-testid": "loan-term-value" }}
+        SelectProps={displayTestId("loan-term")}
+      >
+        {LOAN_TERMS_MONTHS.map((months) => (
+          <MenuItem key={months} value={months} data-testid={`loan-term-${months}`}>
+            {months}개월
           </MenuItem>
         ))}
       </TextField>
@@ -161,7 +190,12 @@ const LoansContainer: React.FC = () => {
         value={amountText}
         onChange={(e) => setAmountText(e.target.value.trim())}
         error={Boolean(amountError)}
-        helperText={amountError || " "}
+        helperText={
+          amountError ||
+          (amountOk
+            ? `이자 ${formatAmount(interest)} · 갚을 총액 ${formatAmount(amount * 100 + interest)}`
+            : " ")
+        }
         FormHelperTextProps={{ "data-testid": "loan-amount-help" } as object}
         InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }}
         inputProps={{ inputMode: "numeric", "data-testid": "loan-amount-input" }}
@@ -196,8 +230,8 @@ const LoansContainer: React.FC = () => {
         {loans?.map((loan) => (
           <ListItem key={loan.id} data-testid={`loan-item-${loan.id}`} disableGutters>
             <ListItemText
-              primary={`${LOAN_PRODUCTS[loan.product].name} ${formatAmount(loan.amount)}`}
-              secondary={`${loan.bankName} ${loan.accountNumber} · 연 ${formatRate(loan.annualRateBp)} · ${new Date(loan.createdAt).toLocaleDateString("ko-KR")}`}
+              primary={`${products.find((p) => p.id === loan.product)?.name ?? loan.product} ${formatAmount(loan.amount)}`}
+              secondary={`${loan.bankName} ${loan.accountNumber} · 연 ${formatRate(loan.annualRateBp)} · ${loan.termMonths}개월 · 이자 ${formatAmount(loan.interest)} · ${new Date(loan.createdAt).toLocaleDateString("ko-KR")}`}
               primaryTypographyProps={{ "data-testid": `loan-title-${loan.id}` } as object}
               secondaryTypographyProps={{ "data-testid": `loan-account-info-${loan.id}` } as object}
             />
@@ -209,6 +243,13 @@ const LoansContainer: React.FC = () => {
             >
               {loan.remaining === 0 ? "상환 완료" : `남은 상환액 ${formatAmount(loan.remaining)}`}
             </Typography>
+            <Button
+              size="small"
+              onClick={() => setShowingHistory(loan)}
+              data-testid={`loan-history-${loan.id}`}
+            >
+              내역
+            </Button>
             {loan.remaining > 0 && (
               <Button
                 variant="outlined"
@@ -228,6 +269,9 @@ const LoansContainer: React.FC = () => {
           accounts={accounts ?? []}
           onClose={() => setRepaying(undefined)}
         />
+      )}
+      {showingHistory && (
+        <LoanHistoryDialog loan={showingHistory} onClose={() => setShowingHistory(undefined)} />
       )}
     </Paper>
   );
