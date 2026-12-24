@@ -24,6 +24,6 @@ export const getAllForEntity = (entity: TestDataEntity) => MODELS[entity]();
 /** Remove every row from every app table. Never touches the Prisma migration table. */
 export const resetDatabase = async (): Promise<void> => {
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "loan_repayments", "loans", "bank_transfer_logs", "bank_transfers", "notifications", "comments", "likes", "transactions", "bank_accounts", "users" RESTART IDENTITY CASCADE'
+    'TRUNCATE TABLE "auto_transfer_runs", "auto_transfers", "loan_repayments", "loans", "bank_transfer_logs", "bank_transfers", "notifications", "comments", "likes", "transactions", "bank_accounts", "users" RESTART IDENTITY CASCADE'
   );
 };

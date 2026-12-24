@@ -4,7 +4,7 @@
 
 - 속성: `data-testid` (Playwright `getByTestId()` 기본 속성)
 - `${...}`가 들어간 id는 동적 값입니다. 접두사로 찾으세요. 예: `[data-testid^="transaction-item-"]`
-- 합계: 파일 51개, test id 272개 (동적 60개)
+- 합계: 파일 53개, test id 297개 (동적 68개)
 - id가 없는 상호작용 요소: 0개 (맨 아래 참고)
 
 ## 사용 예시
@@ -28,6 +28,17 @@ await page.getByTestId("sidenav-signout").click();
 | 줄  | test id                                       | 종류                                  | 요소    | 컴포넌트 | 연결 방식 | UI 특징 |
 | --- | --------------------------------------------- | ------------------------------------- | ------- | -------- | --------- | ------- |
 | 33  | `alert-bar-${snackbarState.context.severity}` | 동적 (snackbarState.context.severity) | `Alert` | AlertBar | attribute | -       |
+
+## src/components/AutoTransferRunsDialog.tsx
+
+| 줄  | test id                       | 종류          | 요소         | 컴포넌트               | 연결 방식 | UI 특징                            |
+| --- | ----------------------------- | ------------- | ------------ | ---------------------- | --------- | ---------------------------------- |
+| 37  | `auto-transfer-runs-dialog`   | 정적          | `Dialog`     | AutoTransferRunsDialog | attribute | -                                  |
+| 44  | `auto-transfer-runs-error`    | 정적          | `Alert`      | AutoTransferRunsDialog | attribute | -                                  |
+| 49  | `auto-transfer-runs-empty`    | 정적          | `Typography` | AutoTransferRunsDialog | attribute | text="아직 실행한 내역이 없습니다" |
+| 53  | `auto-transfer-runs-list`     | 정적          | `List`       | AutoTransferRunsDialog | attribute | -                                  |
+| 55  | `auto-transfer-run-${run.id}` | 동적 (run.id) | `ListItem`   | AutoTransferRunsDialog | attribute | -                                  |
+| 70  | `auto-transfer-runs-close`    | 정적          | `Button`     | AutoTransferRunsDialog | attribute | onClick, text="닫기"               |
 
 ## src/components/BankAccountForm.tsx
 
@@ -252,17 +263,17 @@ await page.getByTestId("sidenav-signout").click();
 
 | 줄  | test id                  | 종류               | 요소           | 컴포넌트  | 연결 방식 | UI 특징                                                   |
 | --- | ------------------------ | ------------------ | -------------- | --------- | --------- | --------------------------------------------------------- |
-| 252 | `sidenav`                | 정적               | `StyledDrawer` | NavDrawer | attribute | -                                                         |
-| 282 | `sidenav-user-full-name` | 정적               | `Typography`   | NavDrawer | attribute | -                                                         |
-| 292 | `sidenav-username`       | 정적               | `Typography`   | NavDrawer | attribute | text="@"                                                  |
-| 299 | `sidenav-balance-box`    | 정적               | `Box`          | NavDrawer | attribute | -                                                         |
-| 303 | `sidenav-user-balance`   | 정적               | `Typography`   | NavDrawer | attribute | -                                                         |
-| 312 | `sidenav-deposit`        | 정적               | `Button`       | NavDrawer | attribute | onClick, text="입금"                                      |
-| 324 | `sidenav-transfer`       | 정적               | `Button`       | NavDrawer | attribute | to=/transaction/new, component=${RouterLink}, text="이체" |
-| 344 | `${item.testId}`         | 동적 (item.testId) | `ListItem`     | NavDrawer | attribute | to=${item.to}, component=${RouterLink}, button            |
-| 358 | `sidenav-no-bankaccount` | 정적               | `Typography`   | NavDrawer | attribute | component=div, text="계좌가 없습니다."                    |
-| 376 | `sidenav-note`           | 정적               | `ListItem`     | NavDrawer | attribute | onClick, button                                           |
-| 382 | `sidenav-signout`        | 정적               | `ListItem`     | NavDrawer | attribute | onClick, button                                           |
+| 259 | `sidenav`                | 정적               | `StyledDrawer` | NavDrawer | attribute | -                                                         |
+| 289 | `sidenav-user-full-name` | 정적               | `Typography`   | NavDrawer | attribute | -                                                         |
+| 299 | `sidenav-username`       | 정적               | `Typography`   | NavDrawer | attribute | text="@"                                                  |
+| 306 | `sidenav-balance-box`    | 정적               | `Box`          | NavDrawer | attribute | -                                                         |
+| 310 | `sidenav-user-balance`   | 정적               | `Typography`   | NavDrawer | attribute | -                                                         |
+| 319 | `sidenav-deposit`        | 정적               | `Button`       | NavDrawer | attribute | onClick, text="입금"                                      |
+| 331 | `sidenav-transfer`       | 정적               | `Button`       | NavDrawer | attribute | to=/transaction/new, component=${RouterLink}, text="이체" |
+| 351 | `${item.testId}`         | 동적 (item.testId) | `ListItem`     | NavDrawer | attribute | to=${item.to}, component=${RouterLink}, button            |
+| 365 | `sidenav-no-bankaccount` | 정적               | `Typography`   | NavDrawer | attribute | component=div, text="계좌가 없습니다."                    |
+| 383 | `sidenav-note`           | 정적               | `ListItem`     | NavDrawer | attribute | onClick, button                                           |
+| 389 | `sidenav-signout`        | 정적               | `ListItem`     | NavDrawer | attribute | onClick, button                                           |
 
 ## src/components/NotificationList.tsx
 
@@ -497,6 +508,30 @@ await page.getByTestId("sidenav-signout").click();
 | --- | ------------ | ---- | ------ | --------- | --------- | ------- |
 | 14  | `users-list` | 정적 | `List` | UsersList | attribute | -       |
 
+## src/containers/AutoTransfersContainer.tsx
+
+| 줄  | test id                           | 종류           | 요소         | 컴포넌트               | 연결 방식  | UI 특징                           |
+| --- | --------------------------------- | -------------- | ------------ | ---------------------- | ---------- | --------------------------------- |
+| 169 | `auto-transfer-kind-value`        | 정적           | `TextField`  | AutoTransfersContainer | inputProps | onChange                          |
+| 181 | `auto-transfer-kind-${id}`        | 동적 (id)      | `MenuItem`   | AutoTransfersContainer | attribute  | -                                 |
+| 199 | `auto-transfer-receiver`          | 정적           | `Typography` | AutoTransfersContainer | attribute  | text="받는 사람:"                 |
+| 202 | `auto-transfer-receiver-change`   | 정적           | `Button`     | AutoTransfersContainer | attribute  | onClick, text="변경"              |
+| 220 | `auto-transfer-loan-value`        | 정적           | `TextField`  | AutoTransfersContainer | inputProps | onChange                          |
+| 234 | `auto-transfer-loan-${loan.id}`   | 동적 (loan.id) | `MenuItem`   | AutoTransfersContainer | attribute  | text="· 남은 상환액"              |
+| 248 | `auto-transfer-amount-input`      | 정적           | `TextField`  | AutoTransfersContainer | inputProps | onChange                          |
+| 261 | `auto-transfer-day-value`         | 정적           | `TextField`  | AutoTransfersContainer | inputProps | onChange                          |
+| 282 | `auto-transfer-day-${day}`        | 동적 (day)     | `MenuItem`   | AutoTransfersContainer | attribute  | text="일"                         |
+| 288 | `auto-transfer-memo-input`        | 정적           | `TextField`  | AutoTransfersContainer | inputProps | onChange                          |
+| 298 | `auto-transfer-submit`            | 정적           | `Button`     | AutoTransfersContainer | attribute  | onClick, text="자동이체 등록"     |
+| 308 | `auto-transfer-error`             | 정적           | `Alert`      | AutoTransfersContainer | attribute  | -                                 |
+| 313 | `auto-transfer-done`              | 정적           | `Alert`      | AutoTransfersContainer | attribute  | -                                 |
+| 322 | `auto-transfer-empty`             | 정적           | `Typography` | AutoTransfersContainer | attribute  | text="등록한 자동이체가 없습니다" |
+| 326 | `auto-transfer-list`              | 정적           | `List`       | AutoTransfersContainer | attribute  | -                                 |
+| 328 | `auto-transfer-item-${auto.id}`   | 동적 (auto.id) | `ListItem`   | AutoTransfersContainer | attribute  | -                                 |
+| 333 | `auto-transfer-status-${auto.id}` | 동적 (auto.id) | `Typography` | AutoTransfersContainer | attribute  | -                                 |
+| 343 | `auto-transfer-runs-${auto.id}`   | 동적 (auto.id) | `Button`     | AutoTransfersContainer | attribute  | onClick, text="내역"              |
+| 351 | `auto-transfer-cancel-${auto.id}` | 동적 (auto.id) | `Button`     | AutoTransfersContainer | attribute  | onClick, text="해지"              |
+
 ## src/containers/BankAccountsContainer.tsx
 
 | 줄  | test id              | 종류 | 요소     | 컴포넌트              | 연결 방식 | UI 특징                                                      |
@@ -531,8 +566,8 @@ await page.getByTestId("sidenav-signout").click();
 
 | 줄  | test id                  | 종류 | 요소     | 컴포넌트               | 연결 방식 | UI 특징                                           |
 | --- | ------------------------ | ---- | -------- | ---------------------- | --------- | ------------------------------------------------- |
-| 110 | `amounts-changed-notice` | 정적 | `Alert`  | PrivateRoutesContainer | attribute | text="금액 변동이 생겼어요. 새로고침을 해주세요." |
-| 115 | `amounts-changed-reload` | 정적 | `Button` | PrivateRoutesContainer | attribute | onClick, text="새로고침"                          |
+| 111 | `amounts-changed-notice` | 정적 | `Alert`  | PrivateRoutesContainer | attribute | text="금액 변동이 생겼어요. 새로고침을 해주세요." |
+| 116 | `amounts-changed-reload` | 정적 | `Button` | PrivateRoutesContainer | attribute | onClick, text="새로고침"                          |
 
 ## src/containers/TransactionDetailContainer.tsx
 

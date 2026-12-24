@@ -240,9 +240,10 @@ model Loan {
   createdAt      DateTime
   modifiedAt     DateTime
 
-  loanProduct LoanProduct     @relation(fields: [product], references: [id], onDelete: Restrict)
-  bank        LoanBank        @relation(fields: [bankName], references: [name], onDelete: Restrict)
-  repayments  LoanRepayment[]
+  loanProduct   LoanProduct     @relation(fields: [product], references: [id], onDelete: Restrict)
+  bank          LoanBank        @relation(fields: [bankName], references: [name], onDelete: Restrict)
+  repayments    LoanRepayment[]
+  autoTransfers AutoTransfer[]
 
   @@index([userId])
   @@map("loans")
@@ -265,6 +266,72 @@ model LoanRepayment {
 
   @@index([loanId])
   @@map("loan_repayments")
+  @@schema("public")
+}
+
+enum AutoTransferKind {
+  transfer // to another member
+  loan // repays a loan
+
+  @@schema("public")
+}
+
+enum AutoTransferStatus {
+  active
+  canceled
+  finished // the loan is repaid
+
+  @@schema("public")
+}
+
+enum AutoTransferRunStatus {
+  completed
+  failed
+
+  @@schema("public")
+}
+
+// Money that moves by itself on a day of every month. The checks between the columns are in the migration.
+model AutoTransfer {
+  id            String             @id
+  userId        String
+  kind          AutoTransferKind
+  fromAccountId String
+  receiverId    String? // kind transfer
+  toAccountId   String? // kind transfer
+  loanId        String? // kind loan
+  amount        Int // cents
+  dayOfMonth    Int // 1 to 31; a month without that day uses its last day
+  memo          String
+  status        AutoTransferStatus @default(active)
+  nextRunOn     DateTime?          @db.Date // Korean day, only while active
+  createdAt     DateTime
+  modifiedAt    DateTime
+
+  loan Loan?             @relation(fields: [loanId], references: [id], onDelete: Restrict)
+  runs AutoTransferRun[]
+
+  @@index([userId])
+  @@index([nextRunOn])
+  @@map("auto_transfers")
+  @@schema("public")
+}
+
+// Append-only: one row per day it was due. A failed run moved no money.
+model AutoTransferRun {
+  id             String                @id
+  autoTransferId String
+  dueOn          DateTime              @db.Date
+  amount         Int // cents
+  status         AutoTransferRunStatus
+  reason         String? // why it failed
+  transactionId  String? // kind transfer
+  createdAt      DateTime
+
+  autoTransfer AutoTransfer @relation(fields: [autoTransferId], references: [id], onDelete: Restrict)
+
+  @@unique([autoTransferId, dueOn])
+  @@map("auto_transfer_runs")
   @@schema("public")
 }
 

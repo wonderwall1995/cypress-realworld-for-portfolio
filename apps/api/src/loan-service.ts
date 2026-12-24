@@ -6,7 +6,7 @@
 import { randomInt } from "crypto";
 import shortid from "shortid";
 import { v4 } from "uuid";
-import prisma from "./prisma";
+import prisma, { DbClient } from "./prisma";
 import { HttpError } from "./http-error";
 import { lockUsers } from "./account-money";
 import { moveMoneyInTransaction } from "./banktransfer-service";
@@ -85,52 +85,63 @@ export interface RepayLoanInput {
 }
 
 /** Pays a part or all of what is owed. The interest is paid first, then the principal. */
-export const repayLoan = (
+export const repayLoan = (userId: string, loanId: string, input: RepayLoanInput) =>
+  prisma.$transaction((tx) => repayLoanInTransaction(tx, userId, loanId, input));
+
+/** Same as repayLoan, but inside a database transaction the caller already opened. */
+export const repayLoanInTransaction = async (
+  tx: DbClient,
   userId: string,
   loanId: string,
   { bankAccountId, amount }: RepayLoanInput
-) =>
-  prisma.$transaction(async (tx) => {
-    // first, so two repayments at the same moment cannot both read the same debt
-    await lockUsers(tx, [userId]);
-    // someone else's loan looks the same as one that does not exist
-    const loan = await tx.loan.findFirst({ where: { id: loanId, userId } });
-    if (!loan) throw new HttpError(404, "loan not found");
-    if (loan.remaining === 0) throw new HttpError(400, "this loan is already repaid");
-    if (!isValidRepaymentDollars(loan.remaining, amount)) {
-      throw new HttpError(
-        400,
-        `repayment amount must be from 1 to ${loan.remaining / 100} whole dollars`
-      );
-    }
+) => {
+  // first, so two repayments at the same moment cannot both read the same debt
+  await lockUsers(tx, [userId]);
+  // someone else's loan looks the same as one that does not exist
+  const loan = await tx.loan.findFirst({ where: { id: loanId, userId } });
+  if (!loan) throw new HttpError(404, "loan not found");
+  if (loan.remaining === 0) throw new HttpError(400, "this loan is already repaid");
+  if (!isValidRepaymentDollars(loan.remaining, amount)) {
+    throw new HttpError(
+      400,
+      `repayment amount must be from 1 to ${loan.remaining / 100} whole dollars`
+    );
+  }
 
-    const transfer = await moveMoneyInTransaction(tx, userId, {
-      bankAccountId,
-      amount,
-      type: "withdrawal",
-    });
-    const paidBefore = loan.amount + loan.interest - loan.remaining;
-    const interest = Math.min(transfer.amount, Math.max(0, loan.interest - paidBefore));
-    const remaining = loan.remaining - transfer.amount;
-    const now = new Date();
-    await tx.loanRepayment.create({
-      data: {
-        id: shortid(),
-        loanId: loan.id,
-        bankAccountId,
-        bankTransferId: transfer.id,
-        amount: transfer.amount,
-        interest,
-        principal: transfer.amount - interest,
-        remainingAfter: remaining,
-        createdAt: now,
-      },
-    });
-    return tx.loan.update({
-      where: { id: loan.id },
-      data: { remaining, repaidAt: remaining === 0 ? now : null, modifiedAt: now },
-    });
+  const transfer = await moveMoneyInTransaction(tx, userId, {
+    bankAccountId,
+    amount,
+    type: "withdrawal",
   });
+  const paidBefore = loan.amount + loan.interest - loan.remaining;
+  const interest = Math.min(transfer.amount, Math.max(0, loan.interest - paidBefore));
+  const remaining = loan.remaining - transfer.amount;
+  const now = new Date();
+  await tx.loanRepayment.create({
+    data: {
+      id: shortid(),
+      loanId: loan.id,
+      bankAccountId,
+      bankTransferId: transfer.id,
+      amount: transfer.amount,
+      interest,
+      principal: transfer.amount - interest,
+      remainingAfter: remaining,
+      createdAt: now,
+    },
+  });
+  if (remaining === 0) {
+    // nothing is left for the automatic transfers of this loan
+    await tx.autoTransfer.updateMany({
+      where: { loanId: loan.id, status: "active" },
+      data: { status: "finished", nextRunOn: null, modifiedAt: now },
+    });
+  }
+  return tx.loan.update({
+    where: { id: loan.id },
+    data: { remaining, repaidAt: remaining === 0 ? now : null, modifiedAt: now },
+  });
+};
 
 /** The repayments of one of my loans, the newest first. */
 export const getLoanRepayments = async (userId: string, loanId: string) => {

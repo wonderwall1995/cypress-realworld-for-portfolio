@@ -19,6 +19,8 @@ const KNOWN: [RegExp, string][] = [
   [/two different bank accounts/i, "서로 다른 계좌를 선택해 주세요"],
   [/already repaid/i, "이미 상환이 끝난 대출입니다"],
   [/loan not found/i, "대출을 찾을 수 없습니다"],
+  [/auto transfer not found/i, "자동이체를 찾을 수 없습니다"],
+  [/too many wrong passwords/i, "비밀번호를 여러 번 틀렸습니다. 10분 뒤에 다시 시도하세요"],
   [/amount must be/i, "금액이 올바르지 않습니다"],
   [/choose (my|the receiver's) bank account/i, "은행 계좌를 선택해 주세요"],
 ];

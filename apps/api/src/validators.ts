@@ -52,6 +52,26 @@ export const isLoanRepaymentValidator = [
   body("amount").isInt({ min: 1 }).toInt(),
 ];
 
+// POST /autoTransfers: a transfer needs a receiver and an account of theirs, a loan repayment needs the loan
+export const isAutoTransferValidator = [
+  body("kind").isIn(["transfer", "loan"]),
+  body("fromAccountId").custom(isShortId),
+  body("amount").isInt({ min: 1, max: MAX_AMOUNT_DOLLARS }).toInt(),
+  body("dayOfMonth").isInt({ min: 1, max: 31 }).toInt(),
+  body("memo").optional().isString().trim().isLength({ max: 100 }),
+  body("receiverId").if(body("kind").equals("transfer")).custom(isShortId),
+  body("toAccountId").if(body("kind").equals("transfer")).custom(isShortId),
+  body("loanId").if(body("kind").equals("loan")).custom(isShortId),
+];
+
+export const isDemoRunDateValidator = [
+  body("date")
+    .matches(/^\d{4}-\d{2}-\d{2}$/)
+    .bail()
+    .custom((value) => isDateValue(value))
+    .withMessage("date must be a day (YYYY-MM-DD)"),
+];
+
 export const isBankAccountValidator = [
   body("bankName").isString().trim().notEmpty().withMessage("bankName is required"),
   body("accountNumber")

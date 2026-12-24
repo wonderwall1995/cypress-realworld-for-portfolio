@@ -6,3 +6,4 @@ export * from "./comment";
 export * from "./notification";
 export * from "./banktransfer";
 export * from "./loan";
+export * from "./autotransfer";

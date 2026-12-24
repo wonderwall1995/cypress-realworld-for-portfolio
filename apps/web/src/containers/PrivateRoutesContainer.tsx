@@ -15,6 +15,7 @@ import UserSettingsContainer from "./UserSettingsContainer";
 import NotificationsContainer from "./NotificationsContainer";
 import BankAccountsContainer from "./BankAccountsContainer";
 import LoansContainer from "./LoansContainer";
+import AutoTransfersContainer from "./AutoTransfersContainer";
 import TransactionCreateContainer from "./TransactionCreateContainer";
 import TransactionDetailContainer from "./TransactionDetailContainer";
 import { DataContext, DataSchema, DataEvents } from "../machines/dataMachine";
@@ -147,6 +148,9 @@ const PrivateRoutesContainer: React.FC<Props> = ({
           </PrivateRoute>
           <PrivateRoute isLoggedIn={isLoggedIn} exact path="/loans">
             <LoansContainer />
+          </PrivateRoute>
+          <PrivateRoute isLoggedIn={isLoggedIn} exact path="/auto-transfers">
+            <AutoTransfersContainer />
           </PrivateRoute>
           <PrivateRoute isLoggedIn={isLoggedIn} exact path="/transaction/new">
             <TransactionCreateContainer

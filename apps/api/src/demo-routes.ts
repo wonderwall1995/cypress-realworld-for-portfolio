@@ -1,13 +1,15 @@
 /**
  * Routes that the web demo (the in-browser test run) needs. Unlike /testData, they are open in every
  * NODE_ENV (also production), so they are safe on purpose: every route needs a login and works only
- * on the bank accounts of the logged-in user. They never touch another user's data.
+ * on the bank accounts and automatic transfers of the logged-in user. They never touch another user's data.
  */
 import express from "express";
 import prisma from "./prisma";
-import { ensureAuthenticated } from "./helpers";
+import { ensureAuthenticated, validateMiddleware } from "./helpers";
 import { asyncHandler } from "./async-handler";
 import { lockUsers, syncUserBalance } from "./account-money";
+import { runDueAutoTransfers } from "./auto-transfer-service";
+import { isDemoRunDateValidator } from "./validators";
 
 const router = express.Router();
 
@@ -38,6 +40,17 @@ router.delete(
       return result.count;
     });
     res.status(200).json({ deleted });
+  })
+);
+
+// POST /demo/autoTransfers/run { date } - runs the user's OWN automatic transfers as if it were that day,
+// because a test cannot wait for a day of the month
+router.post(
+  "/autoTransfers/run",
+  ensureAuthenticated,
+  validateMiddleware(isDemoRunDateValidator),
+  asyncHandler(async (req, res) => {
+    res.status(200).json({ runs: await runDueAutoTransfers(req.body.date, req.user?.id!) });
   })
 );
 
