@@ -1,5 +1,20 @@
 # 인수인계
 
+## 2026-12-24 Claude — REQ-0004 대출 계좌와 상환
+
+- 작업·세션: [REQ-0004](tasks/REQ-0004/README.md), [Claude 세션](tasks/REQ-0004/sessions/2026-12-24_101118_UTC_claude_ea1143f7.md).
+- 목표: 대출 계좌, 은행 선택, 나눠 상환을 PR #16에 추가한다.
+- 작업 폴더·브랜치·기준 커밋: 저장소 루트, `feat/loan`, 기준 `4dd8229`, 기능 커밋 `7f66d50`.
+- 진행 상태: 완료. PR [#16](https://github.com/wonderwall1995/cypress-realworld-for-portfolio/pull/16) 열림, main 병합 안 함.
+- 결정 사항: 대출 계좌는 `loans` 행이고 잔액 합계에 넣지 않는다. 이자 없음. 011은 임시 번호. 버전 상향 없음.
+- 완료한 변경: DB·API·화면·E2E·문서. 목록은 세션 기록 참조.
+- 미커밋 파일·사용자 기존 변경: 기존 사용자 변경 없음. `docs/ai/verification.json`은 커밋하지 않음.
+- 검증 명령·결과: chromium E2E 12건 통과, API 단위 278 통과·9 실패(변경 전에도 실패), types·build 통과. harness verify는 기존 항목과 parse5 권고로 실패.
+- 미검증 항목·제약: firefox·mobile-chrome, `pnpm test:run`, 브라우저 안 시연, 배포 서버.
+- 시도했지만 안 된 것: 없음.
+- 남은 작업: QA 툴의 PR 감지 확인과 011의 최종 번호(사용자), parse5 권고와 기존 단위 시험 실패 정리(별도 작업).
+- 다음 시작점: PR #16. main으로 전환하면 `pnpm prisma:generate`를 다시 실행한다.
+
 ## 2026-12-24 Claude — REQ-0003 대출 기능과 PR
 
 - 작업·세션: [REQ-0003](tasks/REQ-0003/README.md), [Claude 세션](tasks/REQ-0003/sessions/2026-12-24_092017_UTC_claude_4fe8476f.md).
