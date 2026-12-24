@@ -2,4 +2,6 @@
 export * from "./models";
 export * from "./transactionUtils";
 export * from "./limits";
+export * from "./loans";
+export * from "./autoTransfers";
 export * from "./transactionFilters";

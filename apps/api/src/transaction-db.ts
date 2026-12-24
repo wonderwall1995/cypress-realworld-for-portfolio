@@ -375,6 +375,79 @@ export interface TransactionAccounts {
 }
 
 /**
+ * Moves the money of a transfer inside a database transaction the caller already opened.
+ * The caller publishes the notifications to open streams AFTER the commit (publishNotifications).
+ */
+export const createTransactionInTransaction = async (
+  tx: DbClient,
+  userId: User["id"],
+  transactionDetails: Pick<TransactionPayload, "receiverId" | "amount" | "description"> &
+    Partial<TransactionPayload> &
+    TransactionAccounts
+): Promise<{ transaction: Transaction; notifications: NotificationType[] }> => {
+  // a transfer is a whole number of dollars, 1 or more (never 0 or negative)
+  if (!isValidAmountDollars(transactionDetails.amount)) {
+    throw new HttpError(
+      400,
+      "amount must be a whole number of dollars from 1 to " + MAX_AMOUNT_DOLLARS
+    );
+  }
+
+  await lockUsers(tx, [userId, transactionDetails.receiverId]);
+  const sender = await tx.user.findUnique({ where: { id: userId } });
+  const receiver = await tx.user.findUnique({ where: { id: transactionDetails.receiverId } });
+  if (!sender) throw new Error(`sender not found: ${userId}`);
+  if (!receiver) throw new Error(`receiver not found: ${transactionDetails.receiverId}`);
+
+  const myAccount = await loadUsableAccount(tx, transactionDetails.myAccountId, sender.id, "my");
+  const otherAccount = await loadUsableAccount(
+    tx,
+    transactionDetails.otherAccountId,
+    receiver.id,
+    "the receiver's"
+  );
+
+  const now = new Date();
+  const cents = transactionDetails.amount * 100;
+  const row = await tx.transaction.create({
+    data: {
+      id: shortid(),
+      uuid: v4(),
+      source: myAccount.id,
+      amount: cents,
+      description: transactionDetails.description,
+      receiverId: transactionDetails.receiverId,
+      senderId: userId,
+      privacyLevel: transactionDetails.privacyLevel || sender.defaultPrivacyLevel || "public",
+      status: TransactionStatus.pending,
+      payerAccountId: myAccount.id,
+      payeeAccountId: otherAccount.id,
+      createdAt: now,
+      modifiedAt: now,
+    },
+  });
+
+  const after = await moveBetweenAccounts(tx, myAccount.id, otherAccount.id, cents);
+  await tx.transaction.update({
+    where: { id: row.id },
+    data: {
+      status: TransactionStatus.complete,
+      payerBalanceAfter: after.payerAfter,
+      payeeBalanceAfter: after.payeeAfter,
+    },
+  });
+  const notification = await createPaymentNotification(
+    row.receiverId,
+    row.id,
+    PaymentNotificationStatus.received,
+    tx
+  );
+
+  const saved = (await tx.transaction.findUnique({ where: { id: row.id } }))!;
+  return { transaction: toTransaction(saved), notifications: [notification] };
+};
+
+/**
  * A transfer: money moves at once from one of my bank accounts to one of the receiver's.
  * There are no requests any more (nothing to ask, notify or accept).
  * Everything happens in ONE database transaction, so a failure leaves nothing half done.
@@ -384,74 +457,12 @@ export const createTransaction = async (
   transactionType: "payment",
   transactionDetails: TransactionPayload & TransactionAccounts
 ): Promise<Transaction> => {
-  const made: NotificationType[] = []; // sent to open streams only AFTER the commit
-  const result = await prisma.$transaction(async (tx) => {
-    if (transactionType !== "payment") {
-      throw new HttpError(400, "only a transfer (payment) can be created");
-    }
-    // a transfer is a whole number of dollars, 1 or more (never 0 or negative)
-    if (!isValidAmountDollars(transactionDetails.amount)) {
-      throw new HttpError(
-        400,
-        "amount must be a whole number of dollars from 1 to " + MAX_AMOUNT_DOLLARS
-      );
-    }
-
-    await lockUsers(tx, [userId, transactionDetails.receiverId]);
-    const sender = await tx.user.findUnique({ where: { id: userId } });
-    const receiver = await tx.user.findUnique({ where: { id: transactionDetails.receiverId } });
-    if (!sender) throw new Error(`sender not found: ${userId}`);
-    if (!receiver) throw new Error(`receiver not found: ${transactionDetails.receiverId}`);
-
-    const myAccount = await loadUsableAccount(tx, transactionDetails.myAccountId, sender.id, "my");
-    const otherAccount = await loadUsableAccount(
-      tx,
-      transactionDetails.otherAccountId,
-      receiver.id,
-      "the receiver's"
-    );
-
-    const now = new Date();
-    const cents = transactionDetails.amount * 100;
-    const row = await tx.transaction.create({
-      data: {
-        id: shortid(),
-        uuid: v4(),
-        source: myAccount.id,
-        amount: cents,
-        description: transactionDetails.description,
-        receiverId: transactionDetails.receiverId,
-        senderId: userId,
-        privacyLevel: transactionDetails.privacyLevel || sender.defaultPrivacyLevel || "public",
-        status: TransactionStatus.pending,
-        payerAccountId: myAccount.id,
-        payeeAccountId: otherAccount.id,
-        createdAt: now,
-        modifiedAt: now,
-      },
-    });
-
-    const after = await moveBetweenAccounts(tx, myAccount.id, otherAccount.id, cents);
-    await tx.transaction.update({
-      where: { id: row.id },
-      data: {
-        status: TransactionStatus.complete,
-        payerBalanceAfter: after.payerAfter,
-        payeeBalanceAfter: after.payeeAfter,
-      },
-    });
-    made.push(
-      await createPaymentNotification(
-        row.receiverId,
-        row.id,
-        PaymentNotificationStatus.received,
-        tx
-      )
-    );
-
-    return toTransaction((await tx.transaction.findUnique({ where: { id: row.id } }))!);
-  });
-
-  await publishNotifications(made); // committed: tell the receiver's open streams
-  return result;
+  if (transactionType !== "payment") {
+    throw new HttpError(400, "only a transfer (payment) can be created");
+  }
+  const { transaction, notifications } = await prisma.$transaction((tx) =>
+    createTransactionInTransaction(tx, userId, transactionDetails)
+  );
+  await publishNotifications(notifications); // committed: tell the receiver's open streams
+  return transaction;
 };
