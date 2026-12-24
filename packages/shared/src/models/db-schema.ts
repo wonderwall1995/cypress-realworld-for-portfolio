@@ -3,6 +3,7 @@ import { BankAccount } from "./bankaccount";
 import { Transaction } from "./transaction";
 import { Like } from "./like";
 import { BankTransfer } from "./banktransfer";
+import { Loan } from "./loan";
 import { NotificationType } from "./notification";
 import { Comment } from "./comment";
 
@@ -14,4 +15,5 @@ export interface DbSchema {
   comments: Comment[];
   notifications: NotificationType[];
   banktransfers: BankTransfer[];
+  loans: Loan[];
 }

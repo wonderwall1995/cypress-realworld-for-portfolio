@@ -101,6 +101,8 @@ packages/shared  @rwa/shared   모델 타입 + 거래 유틸 (소스 그대로 �
 | 은행 입출금  | `GET /bankTransfers`                                            | 필요   | 본인 것                  | 내 입출금 목록                                                                                      |
 | 은행 입출금  | `POST /bankTransfers`                                           | 필요   | 본인 계좌만 (아니면 403) | 가상 입금 또는 출금. 입금은 "외부 입금" 거래도 만든다 (8절)                                         |
 | 은행 입출금  | `GET /bankTransfers/:id/logs`                                   | 필요   | 본인 것만 (아니면 404)   | 상태 변화 기록                                                                                      |
+| 대출         | `GET /loans`                                                    | 필요   | 본인 것만                | 내가 받은 대출 목록 (최근 것부터)                                                                   |
+| 대출         | `POST /loans`                                                   | 필요   | 본인 계좌만 (아니면 403) | `product`, `bankAccountId`, `amount`. 바로 입금된다. 형식 오류 422, 상품 한도 초과 400 (8절)        |
 | GraphQL      | `/graphql`                                                      | 간접   | 본인 계좌만              | 은행 계좌 조회, 생성, 삭제만 지원. 라우트에는 로그인 검사가 없고, 처리기가 사용자를 읽다가 실패한다 |
 | 테스트       | `POST /testData/reset`, `/seed`                                 | -      | -                        | 모든 테이블 비우기 (둘이 같은 동작)                                                                 |
 | 테스트       | `GET /testData/:entity`                                         | -      | -                        | 테이블 전체 조회                                                                                    |
@@ -116,7 +118,7 @@ packages/shared  @rwa/shared   모델 타입 + 거래 유틸 (소스 그대로 �
 ```
 <영역>-routes.ts   요청 검사, 권한 검사, 응답 모양
 <영역>-db.ts       Prisma 쿼리 (표 하나 단위)
-<영역>-service.ts  여러 표를 한 트랜잭션으로 묶는 업무 (지금은 banktransfer만)
+<영역>-service.ts  여러 표를 한 트랜잭션으로 묶는 업무 (banktransfer, loan)
 ```
 
 - 공통 도구: `async-handler.ts`(비동기 오류 전달), `http-error.ts`(상태 코드가 있는 오류), `validators.ts`(express-validator 규칙), `user-response.ts`(`omitPassword`, `toOtherUserResponse`), `session-secret.ts`(세션 비밀).
@@ -165,10 +167,11 @@ packages/shared  @rwa/shared   모델 타입 + 거래 유틸 (소스 그대로 �
 
 ## 8. 데이터 모델
 
-PostgreSQL 표 8개이다. 스키마는 `apps/api/prisma/schema.prisma`에 있다.
+PostgreSQL 표 9개이다. 스키마는 `apps/api/prisma/schema.prisma`에 있다.
 
 - `users`, `bank_accounts`, `transactions`, `likes`, `comments`, `notifications`
 - `bank_transfers`, `bank_transfer_logs` (입출금)
+- `loans` (대출)
 
 ### 돈의 기준
 
@@ -195,6 +198,15 @@ PostgreSQL 표 8개이다. 스키마는 `apps/api/prisma/schema.prisma`에 있�
 - 공개 범위는 `private`, 받는 사람은 입금한 본인이다. 그래서 본인만 볼 수 있다.
 - 전체 탭에는 입금한 본인에게만 나온다 (`getPublicFeedForApi`가 본인 입금을 더해 준다). 내 거래 탭에도 나온다.
 - 출금은 거래 줄을 만들지 않는다. `bank_transfers`에만 남는다.
+
+### 대출
+
+`POST /loans`는 심사 없이 고른 계좌에 바로 입금하고 `loans`에 한 줄을 남긴다. 둘은 한 트랜잭션이다 (`takeLoan`).
+
+- 상품은 주택담보대출(`mortgage`), 신용대출(`credit`), 햇살론(`sunshine`)이다. 이름, 한도, 금리는 `@rwa/shared`의 `LOAN_PRODUCTS`에 있다.
+- 한도는 대출 한 건마다 본다. 받은 대출을 합쳐서 막지는 않는다.
+- 금리(`annualRateBp`, 0.01% 단위)는 받은 때의 값을 저장한다. 이자 계산과 상환은 없다.
+- 입금은 외부 입금과 같은 경로(`moveMoneyInTransaction`)라서 거래 목록에는 "외부 입금"으로 나온다. `bankTransferId`가 그 입금을 가리킨다.
 
 ### 그 밖의 규칙
 

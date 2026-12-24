@@ -43,6 +43,14 @@ enum BankTransferStatus {
   @@schema("public")
 }
 
+enum LoanProduct {
+  mortgage
+  credit
+  sunshine
+
+  @@schema("public")
+}
+
 model User {
   id                  String        @id
   uuid                String        @unique
@@ -192,6 +200,24 @@ model BankTransferLog {
   @@index([bankTransferId])
   @@index([userId, createdAt])
   @@map("bank_transfer_logs")
+  @@schema("public")
+}
+
+// A loan a member took. The money is paid out as a deposit (bankTransferId). There is no repayment.
+model Loan {
+  id             String      @id
+  uuid           String      @unique
+  userId         String
+  bankAccountId  String
+  bankTransferId String
+  product        LoanProduct
+  amount         Int // cents
+  annualRateBp   Int // yearly rate when the loan was taken, 1/100 of a percent
+  createdAt      DateTime
+  modifiedAt     DateTime
+
+  @@index([userId])
+  @@map("loans")
   @@schema("public")
 }
 

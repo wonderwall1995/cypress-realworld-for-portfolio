@@ -24,6 +24,7 @@ import {
   SouthWest as DepositIcon,
   StickyNote2 as NoteIcon,
   NorthEast as TransferIcon,
+  RequestQuote as LoanIcon,
 } from "@mui/icons-material";
 
 import { formatAmount } from "@rwa/shared";
@@ -239,6 +240,7 @@ const NavDrawer: React.FC<Props> = ({ drawerOpen, authService }) => {
       icon: <AccountBalanceIcon />,
       testId: "sidenav-bankaccounts",
     },
+    { to: "/loans", label: "대출", icon: <LoanIcon />, testId: "sidenav-loans" },
   ];
 
   const isSelected = (to: string, exact?: boolean) =>

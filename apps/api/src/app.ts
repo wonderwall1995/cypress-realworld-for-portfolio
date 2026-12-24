@@ -21,6 +21,7 @@ import likeRoutes from "./like-routes";
 import commentRoutes from "./comment-routes";
 import notificationRoutes from "./notification-routes";
 import bankTransferRoutes from "./banktransfer-routes";
+import loanRoutes from "./loan-routes";
 import { Prisma } from "@prisma/client";
 import { HttpError } from "./http-error";
 import { closeAllStreams } from "./notification-stream";
@@ -142,6 +143,7 @@ api.use("/likes", likeRoutes);
 api.use("/comments", commentRoutes);
 api.use("/notifications", notificationRoutes);
 api.use("/bankTransfers", bankTransferRoutes);
+api.use("/loans", loanRoutes);
 // what the demo needs, safe in production too: login needed, only the own data of the user
 api.use("/demo", demoRoutes);
 

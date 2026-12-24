@@ -52,6 +52,7 @@ const WRONG_LOGIN = "사용자 ID 또는 비밀번호가 올바르지 않습니�
 const PROTECTED_SCREENS = [
   "/personal",
   "/bankaccounts",
+  "/loans",
   "/notifications",
   "/user/settings",
   "/transaction/new",
@@ -61,6 +62,7 @@ const PROTECTED_APIS = [
   "/api/checkAuth",
   "/api/users",
   "/api/bankAccounts",
+  "/api/loans",
   "/api/transactions",
   "/api/transactions/public",
   "/api/notifications",
