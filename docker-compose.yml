@@ -1,6 +1,7 @@
 services:
   app:
     build: .
+    command: ["sh", "-c", "pnpm --filter @rwa/api exec prisma migrate deploy && exec pnpm docker:dev"]
     restart: unless-stopped
     depends_on:
       postgres:
@@ -40,7 +41,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rwa_local_pw}
       POSTGRES_DB: ${POSTGRES_DB:-rwa}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - rwa-pgdata:/var/lib/postgresql/data
     healthcheck:

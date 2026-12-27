@@ -109,13 +109,16 @@ PostgreSQL runs in Docker. Start it (and the web app) with:
 pnpm docker:up
 ```
 
-Then create the tables once:
+Docker applies pending migrations before starting the web app and API. Both web and mobile use this API and its PostgreSQL database. To reuse a previous mobile farm database, stop its old container, check the existing volume with `docker volume ls`, and enable the three external volume settings in the web root `.env` as shown in `.env.example`. Set `RWA_DB_VOLUME` to the existing volume name and keep the matching database credentials and port. Never run two PostgreSQL containers on the same volume.
+
+### Run the app on the host
+
+For host development, start just PostgreSQL and apply migrations with the host database URL:
 
 ```shell
+docker compose up -d --wait postgres
 pnpm prisma:migrate
 ```
-
-### Run the app
 
 ```shell
 pnpm dev
