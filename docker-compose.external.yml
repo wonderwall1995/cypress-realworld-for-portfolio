@@ -1,0 +1,4 @@
+volumes:
+  rwa-pgdata:
+    external: true
+    name: ${RWA_DB_VOLUME:?Set RWA_DB_VOLUME to an existing PostgreSQL volume}
