@@ -1,7 +1,6 @@
 services:
   app:
     build: .
-    container_name: rwa-app
     restart: unless-stopped
     depends_on:
       postgres:
@@ -35,7 +34,6 @@ services:
 
   postgres:
     image: postgres:17-alpine
-    container_name: rwa-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-rwa}
