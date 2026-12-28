@@ -1,0 +1,57 @@
+name: E2E
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        # throwaway database of this job; the same values as .env.example
+        env:
+          POSTGRES_USER: rwa
+          POSTGRES_PASSWORD: rwa_local_pw
+          POSTGRES_DB: rwa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rwa -d rwa"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      HUSKY: 0
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # the pnpm version comes from "packageManager" in package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: cp .env.example .env
+      - run: pnpm --filter @rwa/api exec prisma generate
+      - run: pnpm --filter @rwa/api exec dotenv -e ../../.env -- prisma migrate deploy
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test --project=chromium
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
