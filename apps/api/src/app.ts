@@ -21,6 +21,9 @@ import likeRoutes from "./like-routes";
 import commentRoutes from "./comment-routes";
 import notificationRoutes from "./notification-routes";
 import bankTransferRoutes from "./banktransfer-routes";
+import loanRoutes from "./loan-routes";
+import autoTransferRoutes from "./auto-transfer-routes";
+import { runDueAutoTransfers } from "./auto-transfer-service";
 import { Prisma } from "@prisma/client";
 import { HttpError } from "./http-error";
 import { closeAllStreams } from "./notification-stream";
@@ -142,6 +145,10 @@ api.use("/likes", likeRoutes);
 api.use("/comments", commentRoutes);
 api.use("/notifications", notificationRoutes);
 api.use("/bankTransfers", bankTransferRoutes);
+api.use("/loans", loanRoutes);
+api.use("/autoTransfers", autoTransferRoutes);
+// due ones are found by their day, so a restart or a slow minute loses nothing
+setInterval(() => runDueAutoTransfers().catch(console.error), 60_000).unref();
 // what the demo needs, safe in production too: login needed, only the own data of the user
 api.use("/demo", demoRoutes);
 

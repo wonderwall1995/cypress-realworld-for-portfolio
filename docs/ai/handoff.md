@@ -1,5 +1,79 @@
 # 인수인계
 
+## 2026-12-27 Codex — REQ-0008 웹과 모바일 API 및 DB 공유
+
+- 작업·세션: [REQ-0008](tasks/REQ-0008/README.md), [세션](tasks/REQ-0008/sessions/2026-12-27_045037_UTC_codex_7021e068.md)
+- 목표: 웹과 모바일 API 및 DB 공유, feat/loan 2499471
+- 진행 상태: 구현 완료. PR #16 기준 브랜치 병합 9619d45. Android 단말에서 업무 흐름 검증이 남았다.
+- 결정 사항: 웹 Docker가 단일 API와 DB를 관리한다. 기존 모바일 볼륨 재사용. pnpm 버전 충돌은 웹 폴더에서 Corepack 실행으로 해결.
+- 완료한 변경: docker-compose.yml 기동 시 migrate deploy, DB 로컬 바인딩, docker-compose.external.yml 및 .env.example·README.md 수정. 로컬 .env에 기존 팜 볼륨 지정.
+- 미커밋 파일: 로컬 검사 결과 verification.json만 제외하고 인수인계 기록을 커밋한다.
+- 검증 명령·결과: python ../../scripts/harness.py verify . 새 DB 19건 자동 적용 및 기존 DB 최신 상태 확인. 보안 검사 실패(Git 이력 비밀값, Node 의존성, JS/TS 분석), 셸 미지원.
+- 미검증 항목·제약: 웹 docker:up과 모바일 farm:db:start·farm:api·farm:db:stop 성공. 웹 HTTP 200, checkAuth 401. API와 모바일 E2E에서 DB 이름과 PostgreSQL 시작 시각 일치, 읽기 전용 계정 조회 성공. 컨테이너 종료. Android E2E 미실행.
+- 시도했지만 안 된 것: 기존 웹 DB는 미초기화 상태였고 모바일 DB와 포트가 겹쳤다.
+- 남은 작업: Android 단말 업무 흐름 확인.
+- 다음 시작점: 웹 docker:up 후 모바일 단말 검증.
+
+## 2026-12-24 Claude — REQ-0006 자동이체
+
+- 작업·세션: [REQ-0006](tasks/REQ-0006/README.md), [Claude 세션](tasks/REQ-0006/sessions/2026-12-24_104733_UTC_claude_31c71446.md).
+- 목표: 매월 정한 날의 자동이체(회원 이체, 대출 상환)를 PR #16에 추가한다.
+- 작업 폴더·브랜치·기준 커밋: 저장소 루트, `feat/loan`, 기준 `00f8c51`, 기능 커밋 `1e3be41`.
+- 진행 상태: 완료. PR [#16](https://github.com/wonderwall1995/cypress-realworld-for-portfolio/pull/16) 열림, main 병합 안 함.
+- 결정 사항: 서버의 1분 타이머로 실행하고 날짜는 한국 날짜다. 실패는 기록하고 다음 달에 다시 시도한다. 011~013은 임시 번호. 버전은 서버 0.103, 웹 0.107로 올렸다.
+- 완료한 변경: DB·API·화면·E2E·문서. 개발 DB(`rwa-farm-postgres`)에 적용과 재시작.
+- 미커밋 파일·사용자 기존 변경: 기존 사용자 변경 없음. `docs/ai/verification.json`은 커밋하지 않음.
+- 검증 명령·결과: chromium E2E 14건 통과, API 단위 291 통과·7 실패(변경 전에도 실패하던 시험), types·build 통과. harness verify는 기존 항목과 parse5 권고로 실패.
+- 미검증 항목·제약: firefox·mobile-chrome, `pnpm test:run`, 브라우저 안 시연, 배포 서버.
+- 시도했지만 안 된 것: 013의 첫 실행 실패(날짜 목록이 하단 막대에 가림)는 화면을 고쳐 해결했다.
+- 남은 작업: QA 툴의 PR 감지 확인과 011~013의 최종 번호(사용자), parse5 권고와 기존 단위 시험 실패 정리(별도 작업).
+- 다음 시작점: App 저장소의 새 REQ(사용자). App이 맞출 API는 `docs/LLMS-api-architect.md`, 이름표는 `loan`, `loan-repayment`, `loan-history`, `auto-transfer`. 이 저장소는 PR #16. main으로 전환하면 `pnpm prisma:generate`를 다시 실행한다.
+
+## 2026-12-24 Claude — REQ-0005 대출 이자, 상환 내역, 상품·은행 DB 이전
+
+- 작업·세션: [REQ-0005](tasks/REQ-0005/README.md), [Claude 세션](tasks/REQ-0005/sessions/2026-12-24_103441_UTC_claude_b1647153.md).
+- 목표: 이자와 상환 내역을 만들고 상품·은행을 DB로 옮겨 PR #16에 추가한다.
+- 작업 폴더·브랜치·기준 커밋: 저장소 루트, `feat/loan`, 기준 `8c9917b`, 기능 커밋 `26df2e7`.
+- 진행 상태: 완료. PR [#16](https://github.com/wonderwall1995/cypress-realworld-for-portfolio/pull/16) 열림, main 병합 안 함.
+- 결정 사항: 이자는 기간을 고르면 확정되고 이자부터 갚는다. 상품·은행·상환 내역은 DB에 있다. 011과 012는 임시 번호. 버전 상향 없음.
+- 완료한 변경: DB·API·화면·E2E·문서. 개발 DB(`rwa-farm-postgres`)에 대출 마이그레이션 3개 적용과 재시작.
+- 미커밋 파일·사용자 기존 변경: 기존 사용자 변경 없음. `docs/ai/verification.json`은 커밋하지 않음.
+- 검증 명령·결과: chromium E2E 13건 통과, API 단위 278 통과·9 실패(변경 전에도 실패), types·build 통과. harness verify는 기존 항목과 parse5 권고로 실패.
+- 미검증 항목·제약: firefox·mobile-chrome, `pnpm test:run`, 브라우저 안 시연, 배포 서버.
+- 시도했지만 안 된 것: 없음.
+- 남은 작업: QA 툴의 PR 감지 확인과 011·012의 최종 번호(사용자), parse5 권고와 기존 단위 시험 실패 정리(별도 작업).
+- 다음 시작점: PR #16. main으로 전환하면 `pnpm prisma:generate`를 다시 실행한다.
+
+## 2026-12-24 Claude — REQ-0004 대출 계좌와 상환
+
+- 작업·세션: [REQ-0004](tasks/REQ-0004/README.md), [Claude 세션](tasks/REQ-0004/sessions/2026-12-24_101118_UTC_claude_ea1143f7.md).
+- 목표: 대출 계좌, 은행 선택, 나눠 상환을 PR #16에 추가한다.
+- 작업 폴더·브랜치·기준 커밋: 저장소 루트, `feat/loan`, 기준 `4dd8229`, 기능 커밋 `7f66d50`.
+- 진행 상태: 완료. PR [#16](https://github.com/wonderwall1995/cypress-realworld-for-portfolio/pull/16) 열림, main 병합 안 함.
+- 결정 사항: 대출 계좌는 `loans` 행이고 잔액 합계에 넣지 않는다. 이자 없음. 011은 임시 번호. 버전 상향 없음.
+- 완료한 변경: DB·API·화면·E2E·문서. 목록은 세션 기록 참조.
+- 미커밋 파일·사용자 기존 변경: 기존 사용자 변경 없음. `docs/ai/verification.json`은 커밋하지 않음.
+- 검증 명령·결과: chromium E2E 12건 통과, API 단위 278 통과·9 실패(변경 전에도 실패), types·build 통과. harness verify는 기존 항목과 parse5 권고로 실패.
+- 미검증 항목·제약: firefox·mobile-chrome, `pnpm test:run`, 브라우저 안 시연, 배포 서버.
+- 시도했지만 안 된 것: 없음.
+- 남은 작업: QA 툴의 PR 감지 확인과 011의 최종 번호(사용자), parse5 권고와 기존 단위 시험 실패 정리(별도 작업).
+- 다음 시작점: PR #16. main으로 전환하면 `pnpm prisma:generate`를 다시 실행한다.
+
+## 2026-12-24 Claude — REQ-0003 대출 기능과 PR
+
+- 작업·세션: [REQ-0003](tasks/REQ-0003/README.md), [Claude 세션](tasks/REQ-0003/sessions/2026-12-24_092017_UTC_claude_4fe8476f.md).
+- 목표: 대출 상품 3개를 추가하고, 다른 QA 툴의 감지 대상으로 쓸 PR을 병합 없이 연다.
+- 작업 폴더·브랜치·기준 커밋: 저장소 루트, `feat/loan`, 기준 main `49b3802`, 기능 커밋 `24fe094`.
+- 진행 상태: 완료. PR [#16](https://github.com/wonderwall1995/cypress-realworld-for-portfolio/pull/16) 열림, main 병합 안 함.
+- 결정 사항: 상품은 코드 상수, DB는 `loans` 테이블 하나. 상환·심사 없음. 버전 상향 없음.
+- 완료한 변경: DB·API·화면·E2E·문서. 목록은 세션 기록 참조.
+- 미커밋 파일·사용자 기존 변경: 기존 사용자 변경 없음. verify가 만든 `docs/ai/verification.json`은 커밋하지 않음.
+- 검증 명령·결과: chromium E2E 11건 통과, API 단위 275 통과·9 실패(변경 전에도 실패), types·build 통과. harness verify는 기존 항목과 parse5 새 권고로 실패.
+- 미검증 항목·제약: firefox·mobile-chrome, `pnpm test:run`, 브라우저 안 시연, 배포 서버.
+- 시도했지만 안 된 것: 없음.
+- 남은 작업: QA 툴의 PR 감지 확인(사용자), parse5 권고와 기존 단위 시험 실패 정리(별도 작업).
+- 다음 시작점: PR #16. main으로 전환하면 `pnpm prisma:generate`를 다시 실행한다.
+
 ## 2026-12-17 Codex — REQ-0002 README 불필요한 서술 삭제
 
 - 작업·세션: [REQ-0002](tasks/REQ-0002/README.md), [Codex 세션](tasks/REQ-0002/sessions/2026-12-17_053703_UTC_codex_9b6e8d4a.md).

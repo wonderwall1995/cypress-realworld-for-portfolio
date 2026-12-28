@@ -4,6 +4,7 @@ import { TransactionStatus, DefaultPrivacyLevel, NotificationsType } from "@rwa/
 import { includes } from "lodash/fp";
 import {
   ACCOUNT_NUMBER_PATTERN,
+  LOAN_TERMS_MONTHS,
   MAX_AMOUNT_DOLLARS,
   MAX_BALANCE_CENTS,
   PHONE_NUMBER_PATTERN,
@@ -34,6 +35,41 @@ export const isBankTransferValidator = [
   body("bankAccountId").custom(isShortId),
   body("amount").isInt({ min: 1 }).toInt(),
   body("type").isIn(["deposit", "withdrawal"]),
+];
+
+// POST /loans: the product, the bank and the most a product allows are in the database (loan-service.ts)
+export const isLoanValidator = [
+  body("product").isString().notEmpty().bail(),
+  body("bankName").isString().notEmpty(),
+  body("termMonths").isIn(LOAN_TERMS_MONTHS).toInt(),
+  body("bankAccountId").custom(isShortId),
+  body("amount").isInt({ min: 1 }).toInt(),
+];
+
+// POST /loans/:loanId/repayments: what is still owed is checked in loan-service.ts
+export const isLoanRepaymentValidator = [
+  body("bankAccountId").custom(isShortId),
+  body("amount").isInt({ min: 1 }).toInt(),
+];
+
+// POST /autoTransfers: a transfer needs a receiver and an account of theirs, a loan repayment needs the loan
+export const isAutoTransferValidator = [
+  body("kind").isIn(["transfer", "loan"]),
+  body("fromAccountId").custom(isShortId),
+  body("amount").isInt({ min: 1, max: MAX_AMOUNT_DOLLARS }).toInt(),
+  body("dayOfMonth").isInt({ min: 1, max: 31 }).toInt(),
+  body("memo").optional().isString().trim().isLength({ max: 100 }),
+  body("receiverId").if(body("kind").equals("transfer")).custom(isShortId),
+  body("toAccountId").if(body("kind").equals("transfer")).custom(isShortId),
+  body("loanId").if(body("kind").equals("loan")).custom(isShortId),
+];
+
+export const isDemoRunDateValidator = [
+  body("date")
+    .matches(/^\d{4}-\d{2}-\d{2}$/)
+    .bail()
+    .custom((value) => isDateValue(value))
+    .withMessage("date must be a day (YYYY-MM-DD)"),
 ];
 
 export const isBankAccountValidator = [
@@ -204,6 +240,7 @@ export const isValidEntityValidator = [
       "likes",
       "comments",
       "banktransfers",
+      "loans",
     ])
     .trim(),
 ];

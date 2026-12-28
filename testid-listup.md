@@ -4,7 +4,7 @@
 
 - 속성: `data-testid` (Playwright `getByTestId()` 기본 속성)
 - `${...}`가 들어간 id는 동적 값입니다. 접두사로 찾으세요. 예: `[data-testid^="transaction-item-"]`
-- 합계: 파일 48개, test id 241개 (동적 51개)
+- 합계: 파일 53개, test id 297개 (동적 68개)
 - id가 없는 상호작용 요소: 0개 (맨 아래 참고)
 
 ## 사용 예시
@@ -28,6 +28,17 @@ await page.getByTestId("sidenav-signout").click();
 | 줄  | test id                                       | 종류                                  | 요소    | 컴포넌트 | 연결 방식 | UI 특징 |
 | --- | --------------------------------------------- | ------------------------------------- | ------- | -------- | --------- | ------- |
 | 33  | `alert-bar-${snackbarState.context.severity}` | 동적 (snackbarState.context.severity) | `Alert` | AlertBar | attribute | -       |
+
+## src/components/AutoTransferRunsDialog.tsx
+
+| 줄  | test id                       | 종류          | 요소         | 컴포넌트               | 연결 방식 | UI 특징                            |
+| --- | ----------------------------- | ------------- | ------------ | ---------------------- | --------- | ---------------------------------- |
+| 37  | `auto-transfer-runs-dialog`   | 정적          | `Dialog`     | AutoTransferRunsDialog | attribute | -                                  |
+| 44  | `auto-transfer-runs-error`    | 정적          | `Alert`      | AutoTransferRunsDialog | attribute | -                                  |
+| 49  | `auto-transfer-runs-empty`    | 정적          | `Typography` | AutoTransferRunsDialog | attribute | text="아직 실행한 내역이 없습니다" |
+| 53  | `auto-transfer-runs-list`     | 정적          | `List`       | AutoTransferRunsDialog | attribute | -                                  |
+| 55  | `auto-transfer-run-${run.id}` | 동적 (run.id) | `ListItem`   | AutoTransferRunsDialog | attribute | -                                  |
+| 70  | `auto-transfer-runs-close`    | 정적          | `Button`     | AutoTransferRunsDialog | attribute | onClick, text="닫기"               |
 
 ## src/components/BankAccountForm.tsx
 
@@ -99,24 +110,24 @@ await page.getByTestId("sidenav-signout").click();
 
 | 줄  | test id                 | 종류 | 요소                | 컴포넌트      | 연결 방식 | UI 특징                                                      |
 | --- | ----------------------- | ---- | ------------------- | ------------- | --------- | ------------------------------------------------------------ |
-| 188 | `demo-accordion`        | 정적 | `Box`               | DemoAccordion | attribute | -                                                            |
-| 204 | `demo-accordion-resize` | 정적 | `Box`               | DemoAccordion | attribute | -                                                            |
-| 231 | `demo-accordion-fold`   | 정적 | `Button`            | DemoAccordion | attribute | onClick                                                      |
-| 243 | `demo-file-name`        | 정적 | `Typography`        | DemoAccordion | attribute | -                                                            |
-| 254 | `demo-cards-toggle`     | 정적 | `Button`            | DemoAccordion | attribute | onClick, text="테스트 별 코드 확인"                          |
-| 268 | `demo-view-toggle`      | 정적 | `ToggleButtonGroup` | DemoAccordion | attribute | onChange                                                     |
-| 277 | `demo-view-demo`        | 정적 | `ToggleButton`      | DemoAccordion | attribute | text="시연"                                                  |
-| 280 | `demo-view-ide`         | 정적 | `ToggleButton`      | DemoAccordion | attribute | text="IDE"                                                   |
-| 283 | `demo-view-db`          | 정적 | `ToggleButton`      | DemoAccordion | attribute | text="DB"                                                    |
-| 298 | `demo-code-row`         | 정적 | `Box`               | DemoAccordion | attribute | -                                                            |
-| 313 | `demo-code-area`        | 정적 | `Box`               | DemoAccordion | attribute | -                                                            |
-| 317 | `demo-code`             | 정적 | `Box`               | DemoAccordion | attribute | -                                                            |
-| 334 | `demo-code-line`        | 정적 | `Box`               | DemoAccordion | attribute | -                                                            |
-| 376 | `demo-message-row`      | 정적 | `Box`               | DemoAccordion | attribute | -                                                            |
-| 378 | `demo-error`            | 정적 | `Typography`        | DemoAccordion | attribute | text="실패:"                                                 |
-| 383 | `demo-finished`         | 정적 | `Typography`        | DemoAccordion | attribute | text="시연이 끝났습니다. ■를 누르면 처음 상태로 돌아갑니다." |
-| 394 | `demo-tab`              | 정적 | `Button`            | DemoAccordion | attribute | onClick                                                      |
-| 439 | `demo-next`             | 정적 | `Typography`        | DemoAccordion | attribute | text="다음 테스트:"                                          |
+| 215 | `demo-accordion`        | 정적 | `Box`               | DemoAccordion | attribute | -                                                            |
+| 235 | `demo-accordion-resize` | 정적 | `Box`               | DemoAccordion | attribute | -                                                            |
+| 265 | `demo-accordion-fold`   | 정적 | `Button`            | DemoAccordion | attribute | onClick                                                      |
+| 296 | `demo-file-name`        | 정적 | `Typography`        | DemoAccordion | attribute | -                                                            |
+| 307 | `demo-cards-toggle`     | 정적 | `Button`            | DemoAccordion | attribute | onClick, text="테스트 별 코드 확인"                          |
+| 329 | `demo-view-toggle`      | 정적 | `ToggleButtonGroup` | DemoAccordion | attribute | onChange                                                     |
+| 338 | `demo-view-demo`        | 정적 | `ToggleButton`      | DemoAccordion | attribute | text="시연"                                                  |
+| 341 | `demo-view-ide`         | 정적 | `ToggleButton`      | DemoAccordion | attribute | text="IDE"                                                   |
+| 344 | `demo-view-db`          | 정적 | `ToggleButton`      | DemoAccordion | attribute | text="DB"                                                    |
+| 359 | `demo-code-row`         | 정적 | `Box`               | DemoAccordion | attribute | -                                                            |
+| 374 | `demo-code-area`        | 정적 | `Box`               | DemoAccordion | attribute | -                                                            |
+| 386 | `demo-code`             | 정적 | `Box`               | DemoAccordion | attribute | -                                                            |
+| 405 | `demo-code-line`        | 정적 | `Box`               | DemoAccordion | attribute | -                                                            |
+| 454 | `demo-message-row`      | 정적 | `Box`               | DemoAccordion | attribute | -                                                            |
+| 459 | `demo-error`            | 정적 | `Typography`        | DemoAccordion | attribute | text="실패:"                                                 |
+| 469 | `demo-finished`         | 정적 | `Typography`        | DemoAccordion | attribute | text="시연이 끝났습니다. ■를 누르면 처음 상태로 돌아갑니다." |
+| 484 | `demo-tab`              | 정적 | `Button`            | DemoAccordion | attribute | onClick                                                      |
+| 529 | `demo-next`             | 정적 | `Typography`        | DemoAccordion | attribute | text="다음 테스트:"                                          |
 
 ## src/components/DemoApiPanel.tsx
 
@@ -151,35 +162,35 @@ await page.getByTestId("sidenav-signout").click();
 
 | 줄  | test id         | 종류          | 요소         | 컴포넌트   | 연결 방식 | UI 특징                   |
 | --- | --------------- | ------------- | ------------ | ---------- | --------- | ------------------------- |
-| 53  | `demo-footer`   | 정적          | `Box`        | DemoFooter | attribute | component=footer          |
-| 71  | `demo-prev`     | 정적          | `IconButton` | DemoFooter | attribute | onClick                   |
-| 80  | `demo-start`    | 정적          | `Button`     | DemoFooter | attribute | onClick, text="시연 시작" |
-| 90  | `demo-toggle`   | 정적          | `IconButton` | DemoFooter | attribute | onClick                   |
-| 100 | `demo-stop`     | 정적          | `IconButton` | DemoFooter | attribute | onClick                   |
-| 115 | `demo-forward`  | 정적          | `IconButton` | DemoFooter | attribute | onClick                   |
-| 128 | `demo-progress` | 정적          | `Box`        | DemoFooter | attribute | -                         |
-| 157 | `${testid}`     | 동적 (testid) | `Box`        | TestIdArea | attribute | -                         |
+| 54  | `demo-footer`   | 정적          | `Box`        | DemoFooter | attribute | component=footer          |
+| 97  | `demo-prev`     | 정적          | `IconButton` | DemoFooter | attribute | onClick                   |
+| 106 | `demo-start`    | 정적          | `Button`     | DemoFooter | attribute | onClick, text="시연 시작" |
+| 116 | `demo-toggle`   | 정적          | `IconButton` | DemoFooter | attribute | onClick                   |
+| 126 | `demo-stop`     | 정적          | `IconButton` | DemoFooter | attribute | onClick                   |
+| 141 | `demo-forward`  | 정적          | `IconButton` | DemoFooter | attribute | onClick                   |
+| 162 | `demo-progress` | 정적          | `Box`        | DemoFooter | attribute | -                         |
+| 202 | `${testid}`     | 동적 (testid) | `Box`        | TestIdArea | attribute | -                         |
 
 ## src/components/DemoIde.tsx
 
 | 줄  | test id                   | 종류 | 요소         | 컴포넌트 | 연결 방식 | UI 특징                                |
 | --- | ------------------------- | ---- | ------------ | -------- | --------- | -------------------------------------- |
-| 76  | `demo-ide-file-item`      | 정적 | `Box`        | row      | attribute | onClick, type=button, component=button |
-| 114 | `demo-ide-running`        | 정적 | `span`       | row      | attribute | text="●"                               |
-| 126 | `demo-ide-area`           | 정적 | `Box`        | DemoIde  | attribute | -                                      |
-| 131 | `demo-ide-summary`        | 정적 | `Typography` | DemoIde  | attribute | text="스냅샷 · 파일 개"                |
-| 145 | `demo-ide-filelist`       | 정적 | `Box`        | DemoIde  | attribute | -                                      |
-| 153 | `demo-ide-folder-group`   | 정적 | `Box`        | DemoIde  | attribute | -                                      |
-| 154 | `demo-ide-line`           | 정적 | `Box`        | DemoIde  | attribute | -                                      |
-| 155 | `demo-ide-folder`         | 정적 | `Typography` | DemoIde  | attribute | text="/"                               |
-| 165 | `demo-ide-line`           | 정적 | `Box`        | DemoIde  | attribute | -                                      |
-| 172 | `demo-ide-path`           | 정적 | `Typography` | DemoIde  | attribute | -                                      |
-| 189 | `demo-ide-code`           | 정적 | `Box`        | DemoIde  | attribute | -                                      |
-| 194 | `demo-ide-code-line`      | 정적 | `Box`        | DemoIde  | attribute | -                                      |
-| 203 | `demo-ide-lines`          | 정적 | `Typography` | DemoIde  | attribute | text="· 줄"                            |
-| 208 | `demo-ide-subcodes`       | 정적 | `Box`        | DemoIde  | attribute | -                                      |
-| 212 | `demo-ide-subcodes-title` | 정적 | `Typography` | DemoIde  | attribute | -                                      |
-| 218 | `demo-ide-subcode`        | 정적 | `Box`        | DemoIde  | attribute | onClick, type=button, component=button |
+| 78  | `demo-ide-file-item`      | 정적 | `Box`        | row      | attribute | onClick, type=button, component=button |
+| 131 | `demo-ide-running`        | 정적 | `span`       | row      | attribute | text="●"                               |
+| 147 | `demo-ide-area`           | 정적 | `Box`        | DemoIde  | attribute | -                                      |
+| 161 | `demo-ide-summary`        | 정적 | `Typography` | DemoIde  | attribute | text="스냅샷 · 파일 개"                |
+| 175 | `demo-ide-filelist`       | 정적 | `Box`        | DemoIde  | attribute | -                                      |
+| 193 | `demo-ide-folder-group`   | 정적 | `Box`        | DemoIde  | attribute | -                                      |
+| 194 | `demo-ide-line`           | 정적 | `Box`        | DemoIde  | attribute | -                                      |
+| 195 | `demo-ide-folder`         | 정적 | `Typography` | DemoIde  | attribute | text="/"                               |
+| 216 | `demo-ide-line`           | 정적 | `Box`        | DemoIde  | attribute | -                                      |
+| 233 | `demo-ide-path`           | 정적 | `Typography` | DemoIde  | attribute | -                                      |
+| 255 | `demo-ide-code`           | 정적 | `Box`        | DemoIde  | attribute | -                                      |
+| 270 | `demo-ide-code-line`      | 정적 | `Box`        | DemoIde  | attribute | -                                      |
+| 290 | `demo-ide-lines`          | 정적 | `Typography` | DemoIde  | attribute | text="· 줄"                            |
+| 295 | `demo-ide-subcodes`       | 정적 | `Box`        | DemoIde  | attribute | -                                      |
+| 307 | `demo-ide-subcodes-title` | 정적 | `Typography` | DemoIde  | attribute | -                                      |
+| 317 | `demo-ide-subcode`        | 정적 | `Box`        | DemoIde  | attribute | onClick, type=button, component=button |
 
 ## src/components/DemoNotice.tsx
 
@@ -191,11 +202,11 @@ await page.getByTestId("sidenav-signout").click();
 
 | 줄  | test id                     | 종류 | 요소     | 컴포넌트        | 연결 방식 | UI 특징                   |
 | --- | --------------------------- | ---- | -------- | --------------- | --------- | ------------------------- |
-| 32  | `demo-start-dialog`         | 정적 | `Dialog` | DemoStartDialog | attribute | -                         |
-| 36  | `demo-start-dialog-file`    | 정적 | `b`      | DemoStartDialog | attribute | -                         |
-| 43  | `demo-start-dialog-cancel`  | 정적 | `Button` | DemoStartDialog | attribute | onClick, text="취소"      |
-| 46  | `demo-start-dialog-all`     | 정적 | `Button` | DemoStartDialog | attribute | onClick, text="전체 실행" |
-| 49  | `demo-start-dialog-partial` | 정적 | `Button` | DemoStartDialog | attribute | onClick, text="부분 실행" |
+| 33  | `demo-start-dialog`         | 정적 | `Dialog` | DemoStartDialog | attribute | -                         |
+| 44  | `demo-start-dialog-file`    | 정적 | `b`      | DemoStartDialog | attribute | -                         |
+| 51  | `demo-start-dialog-cancel`  | 정적 | `Button` | DemoStartDialog | attribute | onClick, text="취소"      |
+| 54  | `demo-start-dialog-all`     | 정적 | `Button` | DemoStartDialog | attribute | onClick, text="전체 실행" |
+| 57  | `demo-start-dialog-partial` | 정적 | `Button` | DemoStartDialog | attribute | onClick, text="부분 실행" |
 
 ## src/components/DepositDialog.tsx
 
@@ -215,41 +226,54 @@ await page.getByTestId("sidenav-signout").click();
 
 | 줄  | test id               | 종류 | 요소   | 컴포넌트  | 연결 방식 | UI 특징 |
 | --- | --------------------- | ---- | ------ | --------- | --------- | ------- |
-| 28  | `empty-list-header`   | 정적 | `Grid` | EmptyList | attribute | -       |
-| 34  | `empty-list-children` | 정적 | `Box`  | EmptyList | attribute | -       |
+| 35  | `empty-list-header`   | 정적 | `Grid` | EmptyList | attribute | -       |
+| 41  | `empty-list-children` | 정적 | `Box`  | EmptyList | attribute | -       |
+
+## src/components/LoanHistoryDialog.tsx
+
+| 줄  | test id                     | 종류        | 요소         | 컴포넌트          | 연결 방식 | UI 특징                       |
+| --- | --------------------------- | ----------- | ------------ | ----------------- | --------- | ----------------------------- |
+| 37  | `loan-history-dialog`       | 정적        | `Dialog`     | LoanHistoryDialog | attribute | -                             |
+| 40  | `loan-history-summary`      | 정적        | `Typography` | LoanHistoryDialog | attribute | text="· 원금 · 이자"          |
+| 45  | `loan-history-error`        | 정적        | `Alert`      | LoanHistoryDialog | attribute | -                             |
+| 50  | `loan-history-empty`        | 정적        | `Typography` | LoanHistoryDialog | attribute | text="상환한 내역이 없습니다" |
+| 54  | `loan-history-list`         | 정적        | `List`       | LoanHistoryDialog | attribute | -                             |
+| 56  | `loan-history-item-${r.id}` | 동적 (r.id) | `ListItem`   | LoanHistoryDialog | attribute | -                             |
+| 66  | `loan-history-close`        | 정적        | `Button`     | LoanHistoryDialog | attribute | onClick, text="닫기"          |
 
 ## src/components/MainLayout.tsx
 
-| 줄  | test id | 종류 | 요소   | 컴포넌트   | 연결 방식 | UI 특징 |
-| --- | ------- | ---- | ------ | ---------- | --------- | ------- |
-| 110 | `main`  | 정적 | `main` | MainLayout | attribute | -       |
+| 줄  | test id        | 종류 | 요소   | 컴포넌트   | 연결 방식 | UI 특징 |
+| --- | -------------- | ---- | ------ | ---------- | --------- | ------- |
+| 127 | `sidebar-slot` | 정적 | `div`  | MainLayout | attribute | -       |
+| 136 | `main`         | 정적 | `main` | MainLayout | attribute | -       |
 
 ## src/components/NavBar.tsx
 
 | 줄  | test id                       | 종류 | 요소         | 컴포넌트     | 연결 방식 | UI 특징                                    |
 | --- | ----------------------------- | ---- | ------------ | ------------ | --------- | ------------------------------------------ |
-| 37  | `drawer-icon`                 | 정적 | `SvgIcon`    | TriangleIcon | attribute | -                                          |
-| 132 | `sidenav-toggle`              | 정적 | `IconButton` | NavBar       | attribute | onClick                                    |
-| 143 | `app-name-logo`               | 정적 | `Typography` | NavBar       | attribute | component=h1                               |
-| 150 | `nav-bar-home-link`           | 정적 | `Link`       | NavBar       | attribute | to=/, component=${RouterLink}              |
-| 166 | `nav-top-notifications-link`  | 정적 | `IconButton` | NavBar       | attribute | to=/notifications, component=${RouterLink} |
-| 173 | `nav-top-notifications-count` | 정적 | `Badge`      | NavBar       | attribute | -                                          |
+| 39  | `drawer-icon`                 | 정적 | `SvgIcon`    | TriangleIcon | attribute | -                                          |
+| 148 | `sidenav-toggle`              | 정적 | `IconButton` | NavBar       | attribute | onClick                                    |
+| 159 | `app-name-logo`               | 정적 | `Typography` | NavBar       | attribute | component=h1                               |
+| 166 | `nav-bar-home-link`           | 정적 | `Link`       | NavBar       | attribute | to=/, component=${RouterLink}              |
+| 182 | `nav-top-notifications-link`  | 정적 | `IconButton` | NavBar       | attribute | to=/notifications, component=${RouterLink} |
+| 189 | `nav-top-notifications-count` | 정적 | `Badge`      | NavBar       | attribute | -                                          |
 
 ## src/components/NavDrawer.tsx
 
-| 줄  | test id                  | 종류               | 요소           | 컴포넌트  | 연결 방식 | UI 특징                                                            |
-| --- | ------------------------ | ------------------ | -------------- | --------- | --------- | ------------------------------------------------------------------ |
-| 236 | `sidenav`                | 정적               | `StyledDrawer` | NavDrawer | attribute | -                                                                  |
-| 257 | `sidenav-user-full-name` | 정적               | `Typography`   | NavDrawer | attribute | -                                                                  |
-| 267 | `sidenav-username`       | 정적               | `Typography`   | NavDrawer | attribute | text="@"                                                           |
-| 274 | `sidenav-balance-box`    | 정적               | `Box`          | NavDrawer | attribute | -                                                                  |
-| 278 | `sidenav-user-balance`   | 정적               | `Typography`   | NavDrawer | attribute | -                                                                  |
-| 287 | `sidenav-deposit`        | 정적               | `Button`       | NavDrawer | attribute | onClick, text="입금"                                               |
-| 300 | `sidenav-transfer`       | 정적               | `Button`       | NavDrawer | attribute | onClick, to=/transaction/new, component=${RouterLink}, text="이체" |
-| 321 | `${item.testId}`         | 동적 (item.testId) | `ListItem`     | NavDrawer | attribute | onClick, to=${item.to}, component=${RouterLink}, button            |
-| 336 | `sidenav-no-bankaccount` | 정적               | `Typography`   | NavDrawer | attribute | component=div, text="계좌가 없습니다."                             |
-| 354 | `sidenav-note`           | 정적               | `ListItem`     | NavDrawer | attribute | onClick, button                                                    |
-| 360 | `sidenav-signout`        | 정적               | `ListItem`     | NavDrawer | attribute | onClick, button                                                    |
+| 줄  | test id                  | 종류               | 요소           | 컴포넌트  | 연결 방식 | UI 특징                                                   |
+| --- | ------------------------ | ------------------ | -------------- | --------- | --------- | --------------------------------------------------------- |
+| 259 | `sidenav`                | 정적               | `StyledDrawer` | NavDrawer | attribute | -                                                         |
+| 289 | `sidenav-user-full-name` | 정적               | `Typography`   | NavDrawer | attribute | -                                                         |
+| 299 | `sidenav-username`       | 정적               | `Typography`   | NavDrawer | attribute | text="@"                                                  |
+| 306 | `sidenav-balance-box`    | 정적               | `Box`          | NavDrawer | attribute | -                                                         |
+| 310 | `sidenav-user-balance`   | 정적               | `Typography`   | NavDrawer | attribute | -                                                         |
+| 319 | `sidenav-deposit`        | 정적               | `Button`       | NavDrawer | attribute | onClick, text="입금"                                      |
+| 331 | `sidenav-transfer`       | 정적               | `Button`       | NavDrawer | attribute | to=/transaction/new, component=${RouterLink}, text="이체" |
+| 351 | `${item.testId}`         | 동적 (item.testId) | `ListItem`     | NavDrawer | attribute | to=${item.to}, component=${RouterLink}, button            |
+| 365 | `sidenav-no-bankaccount` | 정적               | `Typography`   | NavDrawer | attribute | component=div, text="계좌가 없습니다."                    |
+| 383 | `sidenav-note`           | 정적               | `ListItem`     | NavDrawer | attribute | onClick, button                                           |
+| 389 | `sidenav-signout`        | 정적               | `ListItem`     | NavDrawer | attribute | onClick, button                                           |
 
 ## src/components/NotificationList.tsx
 
@@ -261,9 +285,10 @@ await page.getByTestId("sidenav-signout").click();
 
 | 줄  | test id                                     | 종류                   | 요소             | 컴포넌트             | 연결 방식 | UI 특징              |
 | --- | ------------------------------------------- | ---------------------- | ---------------- | -------------------- | --------- | -------------------- |
-| 86  | `notification-list-item-${notification.id}` | 동적 (notification.id) | `StyledListItem` | NotificationListItem | attribute | -                    |
-| 93  | `notification-mark-read-${notification.id}` | 동적 (notification.id) | `IconButton`     | NotificationListItem | attribute | onClick              |
-| 104 | `notification-mark-read-${notification.id}` | 동적 (notification.id) | `Button`         | NotificationListItem | attribute | onClick, text="확인" |
+| 98  | `notification-list-item-${notification.id}` | 동적 (notification.id) | `StyledListItem` | NotificationListItem | attribute | -                    |
+| 129 | `notification-time-${notification.id}`      | 동적 (notification.id) | `Box`            | NotificationListItem | attribute | component=time       |
+| 161 | `notification-mark-read-${notification.id}` | 동적 (notification.id) | `IconButton`     | NotificationListItem | attribute | onClick              |
+| 172 | `notification-mark-read-${notification.id}` | 동적 (notification.id) | `Button`         | NotificationListItem | attribute | onClick, text="확인" |
 
 ## src/components/PasswordConfirmDialog.tsx
 
@@ -275,6 +300,16 @@ await page.getByTestId("sidenav-signout").click();
 | 116 | `${testIdPrefix}-error`    | 동적 (testIdPrefix) | `Alert`             | PasswordConfirmDialog | attribute  | -                                  |
 | 122 | `${testIdPrefix}-cancel`   | 동적 (testIdPrefix) | `Button`            | PasswordConfirmDialog | attribute  | onClick, text="취소"               |
 | 125 | `${testIdPrefix}-confirm`  | 동적 (testIdPrefix) | `Button`            | PasswordConfirmDialog | attribute  | onClick                            |
+
+## src/components/RepayLoanDialog.tsx
+
+| 줄  | test id                   | 종류 | 요소        | 컴포넌트        | 연결 방식  | UI 특징              |
+| --- | ------------------------- | ---- | ----------- | --------------- | ---------- | -------------------- |
+| 58  | `loan-repay-dialog`       | 정적 | `Dialog`    | RepayLoanDialog | attribute  | -                    |
+| 72  | `loan-repay-amount-input` | 정적 | `TextField` | RepayLoanDialog | inputProps | onChange             |
+| 85  | `loan-repay-error`        | 정적 | `Alert`     | RepayLoanDialog | attribute  | -                    |
+| 91  | `loan-repay-cancel`       | 정적 | `Button`    | RepayLoanDialog | attribute  | onClick, text="취소" |
+| 94  | `loan-repay-submit`       | 정적 | `Button`    | RepayLoanDialog | attribute  | onClick, text="상환" |
 
 ## src/components/SignInForm.tsx
 
@@ -327,16 +362,16 @@ await page.getByTestId("sidenav-signout").click();
 
 | 줄  | test id                          | 종류          | 요소             | 컴포넌트                         | 연결 방식  | UI 특징                |
 | --- | -------------------------------- | ------------- | ---------------- | -------------------------------- | ---------- | ---------------------- |
-| 120 | `${prefix}`                      | 동적 (prefix) | `Box`            | AmountChip                       | attribute  | -                      |
-| 125 | `${prefix}-min`                  | 동적 (prefix) | `TextField`      | AmountChip                       | inputProps | onChange               |
-| 141 | `${prefix}-max`                  | 동적 (prefix) | `TextField`      | AmountChip                       | inputProps | onChange               |
-| 157 | `${prefix}-message`              | 동적 (prefix) | `FormHelperText` | AmountChip                       | attribute  | -                      |
-| 173 | `${prefix}-reset-button`         | 동적 (prefix) | `Button`         | AmountChip                       | attribute  | onClick, text="초기화" |
-| 176 | `${prefix}-apply-button`         | 동적 (prefix) | `Button`         | AmountChip                       | attribute  | onClick, text="적용"   |
-| 191 | `${prefix}-button`               | 동적 (prefix) | `Chip`           | AmountChip                       | attribute  | onClick                |
-| 199 | `${prefix}-clear-button`         | 동적 (prefix) | `CancelIcon`     | AmountChip                       | attribute  | -                      |
-| 216 | `${prefix}-close-button`         | 동적 (prefix) | `Button`         | AmountChip                       | attribute  | onClick, text="닫기"   |
-| 260 | `transaction-list-filter-amount` | 정적          | `Box`            | TransactionAmountDirectionFilter | attribute  | -                      |
+| 121 | `${prefix}`                      | 동적 (prefix) | `Box`            | AmountChip                       | attribute  | -                      |
+| 126 | `${prefix}-min`                  | 동적 (prefix) | `TextField`      | AmountChip                       | inputProps | onChange               |
+| 142 | `${prefix}-max`                  | 동적 (prefix) | `TextField`      | AmountChip                       | inputProps | onChange               |
+| 158 | `${prefix}-message`              | 동적 (prefix) | `FormHelperText` | AmountChip                       | attribute  | -                      |
+| 174 | `${prefix}-reset-button`         | 동적 (prefix) | `Button`         | AmountChip                       | attribute  | onClick, text="초기화" |
+| 177 | `${prefix}-apply-button`         | 동적 (prefix) | `Button`         | AmountChip                       | attribute  | onClick, text="적용"   |
+| 192 | `${prefix}-button`               | 동적 (prefix) | `Chip`           | AmountChip                       | attribute  | onClick                |
+| 200 | `${prefix}-clear-button`         | 동적 (prefix) | `CancelIcon`     | AmountChip                       | attribute  | -                      |
+| 228 | `${prefix}-close-button`         | 동적 (prefix) | `Button`         | AmountChip                       | attribute  | onClick, text="닫기"   |
+| 272 | `transaction-list-filter-amount` | 정적          | `Box`            | TransactionAmountDirectionFilter | attribute  | -                      |
 
 ## src/components/TransactionCreateStepThree.tsx
 
@@ -387,7 +422,7 @@ await page.getByTestId("sidenav-signout").click();
 
 | 줄  | test id            | 종류 | 요소  | 컴포넌트                | 연결 방식 | UI 특징 |
 | --- | ------------------ | ---- | ----- | ----------------------- | --------- | ------- |
-| 99  | `transaction-list` | 정적 | `div` | TransactionInfiniteList | attribute | -       |
+| 111 | `transaction-list` | 정적 | `div` | TransactionInfiniteList | attribute | -       |
 
 ## src/components/TransactionItem.tsx
 
@@ -473,6 +508,30 @@ await page.getByTestId("sidenav-signout").click();
 | --- | ------------ | ---- | ------ | --------- | --------- | ------- |
 | 14  | `users-list` | 정적 | `List` | UsersList | attribute | -       |
 
+## src/containers/AutoTransfersContainer.tsx
+
+| 줄  | test id                           | 종류           | 요소         | 컴포넌트               | 연결 방식  | UI 특징                           |
+| --- | --------------------------------- | -------------- | ------------ | ---------------------- | ---------- | --------------------------------- |
+| 169 | `auto-transfer-kind-value`        | 정적           | `TextField`  | AutoTransfersContainer | inputProps | onChange                          |
+| 181 | `auto-transfer-kind-${id}`        | 동적 (id)      | `MenuItem`   | AutoTransfersContainer | attribute  | -                                 |
+| 199 | `auto-transfer-receiver`          | 정적           | `Typography` | AutoTransfersContainer | attribute  | text="받는 사람:"                 |
+| 202 | `auto-transfer-receiver-change`   | 정적           | `Button`     | AutoTransfersContainer | attribute  | onClick, text="변경"              |
+| 220 | `auto-transfer-loan-value`        | 정적           | `TextField`  | AutoTransfersContainer | inputProps | onChange                          |
+| 234 | `auto-transfer-loan-${loan.id}`   | 동적 (loan.id) | `MenuItem`   | AutoTransfersContainer | attribute  | text="· 남은 상환액"              |
+| 248 | `auto-transfer-amount-input`      | 정적           | `TextField`  | AutoTransfersContainer | inputProps | onChange                          |
+| 261 | `auto-transfer-day-value`         | 정적           | `TextField`  | AutoTransfersContainer | inputProps | onChange                          |
+| 282 | `auto-transfer-day-${day}`        | 동적 (day)     | `MenuItem`   | AutoTransfersContainer | attribute  | text="일"                         |
+| 288 | `auto-transfer-memo-input`        | 정적           | `TextField`  | AutoTransfersContainer | inputProps | onChange                          |
+| 298 | `auto-transfer-submit`            | 정적           | `Button`     | AutoTransfersContainer | attribute  | onClick, text="자동이체 등록"     |
+| 308 | `auto-transfer-error`             | 정적           | `Alert`      | AutoTransfersContainer | attribute  | -                                 |
+| 313 | `auto-transfer-done`              | 정적           | `Alert`      | AutoTransfersContainer | attribute  | -                                 |
+| 322 | `auto-transfer-empty`             | 정적           | `Typography` | AutoTransfersContainer | attribute  | text="등록한 자동이체가 없습니다" |
+| 326 | `auto-transfer-list`              | 정적           | `List`       | AutoTransfersContainer | attribute  | -                                 |
+| 328 | `auto-transfer-item-${auto.id}`   | 동적 (auto.id) | `ListItem`   | AutoTransfersContainer | attribute  | -                                 |
+| 333 | `auto-transfer-status-${auto.id}` | 동적 (auto.id) | `Typography` | AutoTransfersContainer | attribute  | -                                 |
+| 343 | `auto-transfer-runs-${auto.id}`   | 동적 (auto.id) | `Button`     | AutoTransfersContainer | attribute  | onClick, text="내역"              |
+| 351 | `auto-transfer-cancel-${auto.id}` | 동적 (auto.id) | `Button`     | AutoTransfersContainer | attribute  | onClick, text="해지"              |
+
 ## src/containers/BankAccountsContainer.tsx
 
 | 줄  | test id              | 종류 | 요소     | 컴포넌트              | 연결 방식 | UI 특징                                                      |
@@ -481,12 +540,34 @@ await page.getByTestId("sidenav-signout").click();
 | 123 | `bankaccount-limit`  | 정적 | `Alert`  | BankAccountsContainer | attribute | text="은행 계좌는 최대 개까지 만들 수 있습니다."             |
 | 128 | `bankaccount-notice` | 정적 | `Alert`  | BankAccountsContainer | attribute | -                                                            |
 
+## src/containers/LoansContainer.tsx
+
+| 줄  | test id                     | 종류           | 요소         | 컴포넌트       | 연결 방식  | UI 특징                                                                |
+| --- | --------------------------- | -------------- | ------------ | -------------- | ---------- | ---------------------------------------------------------------------- |
+| 121 | `loan-product-value`        | 정적           | `TextField`  | LoansContainer | inputProps | onChange                                                               |
+| 133 | `loan-product-${p.id}`      | 동적 (p.id)    | `MenuItem`   | LoansContainer | attribute  | text="· 연 · 한 번에 최대"                                             |
+| 139 | `loan-bank-value`           | 정적           | `TextField`  | LoansContainer | inputProps | onChange                                                               |
+| 151 | `loan-bank-${name}`         | 동적 (name)    | `MenuItem`   | LoansContainer | attribute  | -                                                                      |
+| 156 | `loan-term-value`           | 정적           | `TextField`  | LoansContainer | inputProps | onChange                                                               |
+| 168 | `loan-term-${months}`       | 동적 (months)  | `MenuItem`   | LoansContainer | attribute  | text="개월"                                                            |
+| 181 | `loan-go-bankaccounts`      | 정적           | `Button`     | LoansContainer | attribute  | to=/bankaccounts/new, component=${RouterLink}, text="은행 계좌 만들기" |
+| 185 | `loan-amount-input`         | 정적           | `TextField`  | LoansContainer | inputProps | onChange                                                               |
+| 203 | `loan-submit`               | 정적           | `Button`     | LoansContainer | attribute  | onClick, text="대출 받기"                                              |
+| 212 | `loan-error`                | 정적           | `Alert`      | LoansContainer | attribute  | -                                                                      |
+| 217 | `loan-done`                 | 정적           | `Alert`      | LoansContainer | attribute  | -                                                                      |
+| 225 | `loan-empty`                | 정적           | `Typography` | LoansContainer | attribute  | text="받은 대출이 없습니다"                                            |
+| 229 | `loan-list`                 | 정적           | `List`       | LoansContainer | attribute  | -                                                                      |
+| 231 | `loan-item-${loan.id}`      | 동적 (loan.id) | `ListItem`   | LoansContainer | attribute  | -                                                                      |
+| 238 | `loan-remaining-${loan.id}` | 동적 (loan.id) | `Typography` | LoansContainer | attribute  | -                                                                      |
+| 246 | `loan-history-${loan.id}`   | 동적 (loan.id) | `Button`     | LoansContainer | attribute  | onClick, text="내역"                                                   |
+| 254 | `loan-repay-${loan.id}`     | 동적 (loan.id) | `Button`     | LoansContainer | attribute  | onClick, text="상환"                                                   |
+
 ## src/containers/PrivateRoutesContainer.tsx
 
 | 줄  | test id                  | 종류 | 요소     | 컴포넌트               | 연결 방식 | UI 특징                                           |
 | --- | ------------------------ | ---- | -------- | ---------------------- | --------- | ------------------------------------------------- |
-| 109 | `amounts-changed-notice` | 정적 | `Alert`  | PrivateRoutesContainer | attribute | text="금액 변동이 생겼어요. 새로고침을 해주세요." |
-| 114 | `amounts-changed-reload` | 정적 | `Button` | PrivateRoutesContainer | attribute | onClick, text="새로고침"                          |
+| 111 | `amounts-changed-notice` | 정적 | `Alert`  | PrivateRoutesContainer | attribute | text="금액 변동이 생겼어요. 새로고침을 해주세요." |
+| 116 | `amounts-changed-reload` | 정적 | `Button` | PrivateRoutesContainer | attribute | onClick, text="새로고침"                          |
 
 ## src/containers/TransactionDetailContainer.tsx
 

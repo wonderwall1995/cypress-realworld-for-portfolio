@@ -195,6 +195,146 @@ model BankTransferLog {
   @@schema("public")
 }
 
+// What a member can borrow. A change of a rate counts for new loans only (a loan keeps its own rate).
+model LoanProduct {
+  id           String @id
+  name         String
+  maxDollars   Int // the most one loan can be
+  annualRateBp Int // yearly rate, 1/100 of a percent
+  sortOrder    Int
+
+  loans Loan[]
+
+  @@map("loan_products")
+  @@schema("public")
+}
+
+// The banks a loan can be taken from
+model LoanBank {
+  name      String @id
+  sortOrder Int
+
+  loans Loan[]
+
+  @@map("loan_banks")
+  @@schema("public")
+}
+
+// A loan is an account at a bank that holds the debt. The money itself is paid into bankAccountId (bankTransferId).
+// Repayments are withdrawals from a bank account; they lower "remaining" until it is 0.
+model Loan {
+  id             String    @id
+  uuid           String    @unique
+  userId         String
+  bankAccountId  String
+  bankTransferId String
+  product        String
+  bankName       String // where the loan account is
+  accountNumber  String // of the loan account, made by the server
+  amount         Int // cents
+  termMonths     Int
+  interest       Int // cents, of the whole term, fixed when the loan was taken
+  remaining      Int // cents still owed, principal and interest
+  repaidAt       DateTime? // when remaining became 0
+  annualRateBp   Int // yearly rate when the loan was taken, 1/100 of a percent
+  createdAt      DateTime
+  modifiedAt     DateTime
+
+  loanProduct   LoanProduct     @relation(fields: [product], references: [id], onDelete: Restrict)
+  bank          LoanBank        @relation(fields: [bankName], references: [name], onDelete: Restrict)
+  repayments    LoanRepayment[]
+  autoTransfers AutoTransfer[]
+
+  @@index([userId])
+  @@map("loans")
+  @@schema("public")
+}
+
+// Append-only: one row per repayment. amount = interest + principal, the interest is paid first.
+model LoanRepayment {
+  id             String   @id
+  loanId         String
+  bankAccountId  String // the account that paid
+  bankTransferId String // the withdrawal that paid it
+  amount         Int // cents
+  interest       Int
+  principal      Int
+  remainingAfter Int // cents still owed after it
+  createdAt      DateTime
+
+  loan Loan @relation(fields: [loanId], references: [id], onDelete: Restrict)
+
+  @@index([loanId])
+  @@map("loan_repayments")
+  @@schema("public")
+}
+
+enum AutoTransferKind {
+  transfer // to another member
+  loan // repays a loan
+
+  @@schema("public")
+}
+
+enum AutoTransferStatus {
+  active
+  canceled
+  finished // the loan is repaid
+
+  @@schema("public")
+}
+
+enum AutoTransferRunStatus {
+  completed
+  failed
+
+  @@schema("public")
+}
+
+// Money that moves by itself on a day of every month. The checks between the columns are in the migration.
+model AutoTransfer {
+  id            String             @id
+  userId        String
+  kind          AutoTransferKind
+  fromAccountId String
+  receiverId    String? // kind transfer
+  toAccountId   String? // kind transfer
+  loanId        String? // kind loan
+  amount        Int // cents
+  dayOfMonth    Int // 1 to 31; a month without that day uses its last day
+  memo          String
+  status        AutoTransferStatus @default(active)
+  nextRunOn     DateTime?          @db.Date // Korean day, only while active
+  createdAt     DateTime
+  modifiedAt    DateTime
+
+  loan Loan?             @relation(fields: [loanId], references: [id], onDelete: Restrict)
+  runs AutoTransferRun[]
+
+  @@index([userId])
+  @@index([nextRunOn])
+  @@map("auto_transfers")
+  @@schema("public")
+}
+
+// Append-only: one row per day it was due. A failed run moved no money.
+model AutoTransferRun {
+  id             String                @id
+  autoTransferId String
+  dueOn          DateTime              @db.Date
+  amount         Int // cents
+  status         AutoTransferRunStatus
+  reason         String? // why it failed
+  transactionId  String? // kind transfer
+  createdAt      DateTime
+
+  autoTransfer AutoTransfer @relation(fields: [autoTransferId], references: [id], onDelete: Restrict)
+
+  @@unique([autoTransferId, dueOn])
+  @@map("auto_transfer_runs")
+  @@schema("public")
+}
+
 // ===== testschema: test runs shared by the Web (Playwright) and the App (Flutter) =====
 // One run number line for both platforms. A platform joins the newest number if it has not run it yet,
 // otherwise the server opens newest+1 with new fixtures. Older numbers are closed.

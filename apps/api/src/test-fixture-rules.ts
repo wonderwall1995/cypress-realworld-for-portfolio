@@ -140,6 +140,10 @@ export const FIXTURE_RULES: Record<string, TestCaseRule> = {
   "transaction-visibility": { code: "07", people: ["A", "B", "C"] },
   notifications: { code: "08", people: ["A", "B", "C"] },
   "login-logout": { code: "09", people: ["A", "B"] },
+  loan: { code: "10", people: ["A"] },
+  "loan-repayment": { code: "11", people: ["A"] },
+  "loan-history": { code: "12", people: ["A"] },
+  "auto-transfer": { code: "13", people: ["A", "B"] },
 };
 
 const PLATFORM_MARK = { web: "w", app: "a" } as const;
