@@ -6,7 +6,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "fs";
 import { basename, dirname } from "path";
 import type { TestCase, TestResult, TestStep } from "@playwright/test/reporter";
-import { SINGLE_RUN_FILE, TEST_RESULTS_FILE, TEST_RUN_FILE, TEST_RUN_SERVER } from "../playwright.config";
+import { TEST_RESULTS_FILE, TEST_RUN_SERVER } from "../playwright.config";
 
 // The title of a tool's step: "[common] signIn"
 const TOOL_STEP = /^\[(common|api|fixture)\] (.+)$/;
@@ -32,12 +32,6 @@ const toolStepsOf = (steps: TestStep[]): object[] =>
     return [own, ...inside];
   });
 
-/** The same title runs once in every browser of a single run: the name tells them apart. */
-const nameOf = (test: TestCase) => {
-  const project = test.parent.project()?.name;
-  return !project || project === "chromium" ? test.title : `${test.title} [${project}]`;
-};
-
 /** What is known when a test starts. Undefined: this test is not recorded (the starter, the finisher). */
 export const startOf = (test: TestCase, result: TestResult) => {
   const testCase = labelOf(test.location.file);
@@ -45,7 +39,7 @@ export const startOf = (test: TestCase, result: TestResult) => {
   return {
     platform: "web",
     testCase,
-    name: nameOf(test),
+    name: test.title,
     file: basename(test.location.file),
     attempt: result.retry + 1,
     startedAt: result.startTime.toISOString(),
@@ -78,19 +72,6 @@ export const keptResults = (): object[] =>
         .map((line) => JSON.parse(line))
     : [];
 
-const read = (file: string) =>
-  existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined;
-
-/** Where this run is on the server: "/12" (numbered), "/single/3", or undefined (not recorded). */
-export const runPath = (): string | undefined => {
-  if (process.env.TEST_RUN === "1") {
-    const runNo = read(TEST_RUN_FILE)?.runNo;
-    return runNo === undefined ? undefined : `/${runNo}`;
-  }
-  const id = read(SINGLE_RUN_FILE)?.id;
-  return id === undefined ? undefined : `/single/${id}`;
-};
-
 /** The body of the answer, or undefined when the server did not take it (not there, refused, no secret). */
 export const post = async (path: string, body: object): Promise<any> => {
   try {
@@ -110,5 +91,5 @@ export const post = async (path: string, body: object): Promise<any> => {
 };
 
 /** True when the server has the result now (stored, or stored before). */
-export const sendResult = async (run: number | string, result: object): Promise<boolean> =>
-  (await post(`${typeof run === "number" ? `/${run}` : run}/results`, result)) !== undefined;
+export const sendResult = async (runNo: number, result: object): Promise<boolean> =>
+  (await post(`/${runNo}/results`, result)) !== undefined;

@@ -1,59 +1,41 @@
 /**
- * Watches a run: sends the start of every test, then its result and the tools it called (both are signals too),
- * and block when a numbered run is stopped midway. Sending never holds a test up.
- * The end is told by finisher.spec.ts (numbered) or single-run-teardown.ts (single), because a server that
- * Playwright started is already down here.
+ * Watches a numbered run (pnpm test:run): sends the start of every test, then its result and the tools it called (both
+ * are signals too), and block when the run is stopped midway. Sending never holds a test up.
+ * The normal end is told by finisher.spec.ts, because a server that Playwright started is already down here.
  * Playwright's own reporter feature; it talks only to the number server.
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
-import { dirname } from "path";
-import type {
-  FullConfig,
-  FullResult,
-  Reporter,
-  Suite,
-  TestCase,
-  TestResult,
-} from "@playwright/test/reporter";
-import { SINGLE_PLAN_FILE, TEST_RESULTS_FILE, TEST_RUN_FILE } from "../playwright.config";
-import { keepResult, labelOf, post, resultOf, runPath, sendResult, startOf } from "./test-run-results";
+import { existsSync, readFileSync, rmSync } from "fs";
+import type { FullResult, Reporter, TestCase, TestResult } from "@playwright/test/reporter";
+import { TEST_RESULTS_FILE, TEST_RUN_FILE } from "../playwright.config";
+import { keepResult, post, resultOf, sendResult, startOf } from "./test-run-results";
 
 const runNumber = (): number | undefined =>
   existsSync(TEST_RUN_FILE) ? JSON.parse(readFileSync(TEST_RUN_FILE, "utf8")).runNo : undefined;
 
 class TestRunReporter implements Reporter {
-  onBegin(_config: FullConfig, suite: Suite) {
+  onBegin() {
     // the number of an older run must never be changed by this one
-    if (process.env.TEST_RUN === "1") rmSync(TEST_RUN_FILE, { force: true });
+    rmSync(TEST_RUN_FILE, { force: true });
     rmSync(TEST_RESULTS_FILE, { force: true });
-    const planned = suite.allTests().filter((test) => labelOf(test.location.file)).length;
-    mkdirSync(dirname(SINGLE_PLAN_FILE), { recursive: true });
-    writeFileSync(SINGLE_PLAN_FILE, JSON.stringify({ planned }));
   }
 
   onTestBegin(test: TestCase, result: TestResult) {
-    const path = runPath();
-    const start = path && startOf(test, result);
-    if (start) void post(`${path}/starts`, start);
+    const runNo = runNumber();
+    const start = runNo !== undefined && startOf(test, result);
+    if (start) void post(`/${runNo}/starts`, start);
   }
 
   onTestEnd(test: TestCase, result: TestResult) {
-    const path = runPath();
-    if (path === undefined) return;
+    const runNo = runNumber();
+    if (runNo === undefined) return;
     const outcome = resultOf(test, result);
-    if (!outcome) {
-      if (process.env.TEST_RUN === "1") void post(`${path}/signal`, { platform: "web" });
-      return;
-    }
-    keepResult(outcome); // kept before it is sent: the finisher or the teardown sends what did not arrive
-    void sendResult(path, outcome);
+    if (!outcome) return void post(`/${runNo}/signal`, { platform: "web" });
+    keepResult(outcome); // kept before it is sent: the finisher sends what did not arrive
+    void sendResult(runNo, outcome);
   }
 
   async onEnd(result: FullResult) {
-    if (process.env.TEST_RUN !== "1") return;
-    const runNo = existsSync(TEST_RUN_FILE)
-      ? JSON.parse(readFileSync(TEST_RUN_FILE, "utf8")).runNo
-      : undefined;
+    const runNo = runNumber();
     if (runNo === undefined) return console.log("[test run] no run number");
 
     const stopped = result.status === "interrupted" || result.status === "timedout";
