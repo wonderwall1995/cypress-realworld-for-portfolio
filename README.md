@@ -160,20 +160,21 @@ Unit tests run with `pnpm test:unit`.
 
 ## Additional NPM Scripts
 
-| Script         | Description                                                                |
-| -------------- | -------------------------------------------------------------------------- |
-| dev            | Starts backend in watch mode and frontend                                  |
-| dev:auth0      | Starts backend in watch mode and frontend; [Uses Auth0](#auth0)            |
-| dev:okta       | Starts backend in watch mode and frontend; [Uses Okta](#okta)              |
-| dev:cognito    | Starts backend in watch mode and frontend; [Uses Cognito](#amazon-cognito) |
-| dev:google     | Starts backend in watch mode and frontend; [Uses Google](#google)          |
-| start          | Starts backend and frontend                                                |
-| types          | Validates types                                                            |
-| docker:up      | Starts PostgreSQL and the app in Docker                                    |
-| docker:down    | Stops the Docker containers (the database volume is kept)                  |
-| prisma:migrate | Creates or updates the database tables (Prisma migrations)                 |
-| test:unit      | Runs the unit tests (API and shared package)                               |
-| lint           | Runs ESLint and the Prettier check                                         |
+| Script          | Description                                                                |
+| --------------- | -------------------------------------------------------------------------- |
+| dev             | Starts backend in watch mode and frontend                                  |
+| dev:auth0       | Starts backend in watch mode and frontend; [Uses Auth0](#auth0)            |
+| dev:okta        | Starts backend in watch mode and frontend; [Uses Okta](#okta)              |
+| dev:cognito     | Starts backend in watch mode and frontend; [Uses Cognito](#amazon-cognito) |
+| dev:google      | Starts backend in watch mode and frontend; [Uses Google](#google)          |
+| start           | Starts backend and frontend                                                |
+| types           | Validates types                                                            |
+| docker:up       | Starts PostgreSQL and the app in Docker                                    |
+| docker:down     | Stops the Docker containers (the database volume is kept)                  |
+| prisma:migrate  | Creates or updates the database tables (Prisma migrations)                 |
+| test:unit       | Runs the unit tests (API and shared package)                               |
+| test:regression | Runs one journey again with fixtures of past run numbers                   |
+| lint            | Runs ESLint and the Prettier check                                         |
 
 For a complete list of scripts see [package.json](./package.json)
 
