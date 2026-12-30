@@ -1,5 +1,5 @@
 /**
- * Run numbers and their fixtures (schema testschema). The rules are in docs/fixture-prisma-guide.md.
+ * Run numbers and their fixtures (schemas testdata and testrecord). The rules are in docs/fixture-prisma-guide.md.
  *
  * One number line for the Web and the App. A platform joins the newest number when it has not run it yet;
  * otherwise (or when that number is blocked) newest + 1 is opened with new values. Older numbers are closed.
@@ -20,7 +20,7 @@ import { fixturePassword } from "./test-run-secret";
 import { UsedVersion, useVersion, VersionWarning } from "./test-version-db";
 
 /** A running platform without a signal for this long has died: its number becomes blocked. */
-export const SIGNAL_LIMIT_MS = 10 * 60 * 1000;
+export const SIGNAL_LIMIT_MS = 15 * 60 * 1000;
 
 const LOCK = 7_201_217; // any fixed number: every change of the run numbers waits for this lock
 
@@ -36,12 +36,21 @@ export const changeRuns = <T>(now: Date, change: (tx: DbClient) => Promise<T>): 
         },
       });
       for (const run of dead) await endRun(tx, run, "blocked", now, null);
+      const silent = {
+        where: {
+          status: "running" as const,
+          lastSignalAt: { lt: new Date(now.getTime() - SIGNAL_LIMIT_MS) },
+        },
+        data: { status: "blocked" as const, result: "blocked" as const },
+      };
+      await tx.webSingleRun.updateMany(silent);
+      await tx.appSingleRun.updateMany(silent);
       return change(tx);
     },
     { maxWait: 15_000, timeout: 15_000 }
   );
 
-const serverVersionNow = (tx: DbClient, now: Date) =>
+export const serverVersionNow = (tx: DbClient, now: Date) =>
   useVersion(tx, "server", SERVER_VERSION, SERVER_FINGERPRINT, now);
 
 const warningsOf = (...used: UsedVersion[]): VersionWarning[] =>

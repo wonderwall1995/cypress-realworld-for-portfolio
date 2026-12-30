@@ -6,7 +6,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "fs";
 import { basename, dirname } from "path";
 import type { TestCase, TestResult, TestStep } from "@playwright/test/reporter";
-import { TEST_RESULTS_FILE, TEST_RUN_SERVER } from "../playwright.config";
+import { SINGLE_RUN_FILE, TEST_RESULTS_FILE, TEST_RUN_FILE, TEST_RUN_SERVER } from "../playwright.config";
 
 // The title of a tool's step: "[common] signIn"
 const TOOL_STEP = /^\[(common|api|fixture)\] (.+)$/;
@@ -32,18 +32,33 @@ const toolStepsOf = (steps: TestStep[]): object[] =>
     return [own, ...inside];
   });
 
-/** One test as the server stores it. Undefined: this test is not recorded (the starter, the finisher, a stopped test). */
-export const resultOf = (test: TestCase, result: TestResult): object | undefined => {
+/** The same title runs once in every browser of a single run: the name tells them apart. */
+const nameOf = (test: TestCase) => {
+  const project = test.parent.project()?.name;
+  return !project || project === "chromium" ? test.title : `${test.title} [${project}]`;
+};
+
+/** What is known when a test starts. Undefined: this test is not recorded (the starter, the finisher). */
+export const startOf = (test: TestCase, result: TestResult) => {
   const testCase = labelOf(test.location.file);
-  if (!testCase || result.status === "interrupted") return undefined;
+  if (!testCase) return undefined;
   return {
     platform: "web",
     testCase,
-    name: test.title,
+    name: nameOf(test),
     file: basename(test.location.file),
     attempt: result.retry + 1,
-    status: result.status === "timedOut" ? "failed" : result.status,
     startedAt: result.startTime.toISOString(),
+  };
+};
+
+/** One test as the server stores it. Undefined: this test is not recorded (the starter, the finisher, a stopped test). */
+export const resultOf = (test: TestCase, result: TestResult): object | undefined => {
+  const start = startOf(test, result);
+  if (!start || result.status === "interrupted") return undefined;
+  return {
+    ...start,
+    status: result.status === "timedOut" ? "failed" : result.status,
     durationMs: Math.max(0, Math.round(result.duration)),
     errorMessage: result.error?.message?.slice(0, 2000),
     steps: toolStepsOf(result.steps),
@@ -63,19 +78,37 @@ export const keptResults = (): object[] =>
         .map((line) => JSON.parse(line))
     : [];
 
-/** True when the server has the result now (stored, or stored before). */
-export const sendResult = async (runNo: number, result: object): Promise<boolean> => {
+const read = (file: string) =>
+  existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined;
+
+/** Where this run is on the server: "/12" (numbered), "/single/3", or undefined (not recorded). */
+export const runPath = (): string | undefined => {
+  if (process.env.TEST_RUN === "1") {
+    const runNo = read(TEST_RUN_FILE)?.runNo;
+    return runNo === undefined ? undefined : `/${runNo}`;
+  }
+  const id = read(SINGLE_RUN_FILE)?.id;
+  return id === undefined ? undefined : `/single/${id}`;
+};
+
+/** The body of the answer, or undefined when the server did not take it (not there, refused, no secret). */
+export const post = async (path: string, body: object): Promise<any> => {
   try {
-    const response = await fetch(`${TEST_RUN_SERVER}/api/testRuns/${runNo}/results`, {
+    const response = await fetch(`${TEST_RUN_SERVER}/api/testRuns${path}`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
         authorization: `Bearer ${process.env.TEST_RUN_SECRET ?? ""}`,
       },
-      body: JSON.stringify(result),
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(15_000),
     });
-    return response.ok;
+    return response.ok ? await response.json() : undefined;
   } catch {
-    return false;
+    return undefined;
   }
 };
+
+/** True when the server has the result now (stored, or stored before). */
+export const sendResult = async (run: number | string, result: object): Promise<boolean> =>
+  (await post(`${typeof run === "number" ? `/${run}` : run}/results`, result)) !== undefined;

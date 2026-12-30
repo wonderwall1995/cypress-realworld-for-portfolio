@@ -35,7 +35,7 @@ const start = (platform: "web" | "app", code?: RunCode) =>
 const finalRow = async (runNo = 1) =>
   (
     await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
-      `SELECT * FROM testschema.final_test_report WHERE run_no = ${runNo}`
+      `SELECT * FROM testrecord.final_test_report WHERE run_no = ${runNo}`
     )
   )[0];
 
@@ -212,7 +212,7 @@ describe("the final report", () => {
     expect((await finalRow()).same_server).toBeNull();
     await start("app");
     expect((await finalRow()).same_server).toBeNull();
-    await listRuns(new Date(Date.now() + 11 * 60_000)); // the app died
+    await listRuns(new Date(Date.now() + 16 * 60_000)); // the app died
     expect(await finalRow()).toMatchObject({ same_server: null, final_result: "blocked" });
 
     await both().catch(() => {}); // number 2

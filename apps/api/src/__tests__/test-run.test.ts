@@ -89,7 +89,7 @@ describe("run numbers", () => {
   });
 });
 
-describe("finish, block and the 10-minute rule", () => {
+describe("finish, block and the 15-minute rule", () => {
   it("finish keeps the number open for the other platform", async () => {
     await start("web");
     expect(await reportRun(1, "web", "finish")).toEqual({
@@ -125,20 +125,20 @@ describe("finish, block and the 10-minute rule", () => {
     expect((await start("app")).runNo).toBe(2);
   });
 
-  it("no signal for more than 10 minutes blocks the number; exactly 10 minutes does not", async () => {
+  it("no signal for more than 15 minutes blocks the number; exactly 15 minutes does not", async () => {
     const t0 = new Date();
     const at = (ms: number) => new Date(t0.getTime() + ms);
     await start("web", t0);
 
-    expect((await listRuns(at(600_000)))[0].status).toBe("open");
-    expect((await listRuns(at(600_001)))[0].status).toBe("blocked");
+    expect((await listRuns(at(900_000)))[0].status).toBe("open");
+    expect((await listRuns(at(900_001)))[0].status).toBe("blocked");
   });
 
-  it("a signal starts the 10 minutes again", async () => {
+  it("a signal starts the 15 minutes again", async () => {
     await start("web");
-    await reportRun(1, "web", "signal", minutes(9));
-    expect((await listRuns(minutes(18)))[0].status).toBe("open");
-    expect((await listRuns(minutes(20)))[0].status).toBe("blocked");
+    await reportRun(1, "web", "signal", minutes(14));
+    expect((await listRuns(minutes(28)))[0].status).toBe("open");
+    expect((await listRuns(minutes(30)))[0].status).toBe("blocked");
   });
 
   it("a finished run is never blocked by time", async () => {
@@ -149,7 +149,7 @@ describe("finish, block and the 10-minute rule", () => {
 
   it("a report that comes too late is refused (409), and the blocked state is saved", async () => {
     await start("web");
-    await expect(reportRun(1, "web", "finish", minutes(11))).rejects.toMatchObject({ status: 409 });
+    await expect(reportRun(1, "web", "finish", minutes(16))).rejects.toMatchObject({ status: 409 });
     expect((await prisma.runProgress.findFirstOrThrow()).status).toBe("blocked");
     expect((await prisma.webTestReport.findFirstOrThrow()).result).toBe("blocked");
   });

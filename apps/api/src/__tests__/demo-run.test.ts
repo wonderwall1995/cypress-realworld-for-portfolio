@@ -21,7 +21,7 @@ import { assertTestDatabase } from "./db-setup/testDb";
 const empty = async () => {
   assertTestDatabase();
   await prisma.$executeRawUnsafe(
-    "TRUNCATE TABLE testschema.demo_test_record, testschema.demo_run RESTART IDENTITY CASCADE"
+    "TRUNCATE TABLE testrecord.demo_test_record, testrecord.demo_run RESTART IDENTITY CASCADE"
   );
 };
 beforeEach(empty);
