@@ -5,7 +5,7 @@
  * [세팅]
  * - 도구: Playwright (TypeScript). 설정은 playwright.config.ts 에 있다.
  * - 파일 이름: NNN-이름.spec.ts. 번호는 읽는 순서일 뿐, 실행 순서를 약속하지 않는다.
- * - 제한 시간: 테스트 하나에 3분 (playwright.config.ts 의 기본값).
+ * - 제한 시간: 테스트 하나에 8분 (playwright.config.ts 의 기본값).
  * - 서버: 테스트 전에 웹(Vite)과 API(Express)가 떠 있어야 한다. 이미 떠 있으면 그 서버를 쓴다.
  * - 폴더: common/ 은 화면 동작 묶음, api/ 는 API 도구, fixture/ 는 테스트에 쓰는 값을 만드는 도구다. 만드는 법은 [도구 약속]을 따른다.
  *

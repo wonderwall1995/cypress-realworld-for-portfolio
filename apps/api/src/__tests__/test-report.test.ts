@@ -47,7 +47,7 @@ const reportOf = async (platform: Platform) => {
 const finalRow = async () =>
   (
     await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
-      "SELECT * FROM testschema.final_test_report WHERE run_no = 1"
+      "SELECT * FROM testrecord.final_test_report WHERE run_no = 1"
     )
   )[0];
 
@@ -165,7 +165,7 @@ describe("the report of one platform", () => {
 
     await emptyTestSchema();
     await start("app");
-    await listRuns(new Date(Date.now() + 11 * 60_000));
+    await listRuns(new Date(Date.now() + 16 * 60_000));
     expect(await reportOf("app")).toEqual([null, null, null, "blocked"]);
   });
 

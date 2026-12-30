@@ -72,6 +72,6 @@ export const writeReport = async (
 /** The final result of a number, from the view that Grafana reads too: pending, passed, failed or blocked. */
 export const finalResultOf = async (tx: DbClient, runNo: number): Promise<string> => {
   const rows = await tx.$queryRaw<{ final_result: string }[]>`
-    SELECT final_result FROM testschema.final_test_report WHERE run_no = ${runNo}`;
+    SELECT final_result FROM testrecord.final_test_report WHERE run_no = ${runNo}`;
   return rows[0].final_result;
 };

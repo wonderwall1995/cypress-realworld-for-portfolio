@@ -2,6 +2,7 @@ import express from "express";
 import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 import { asyncHandler } from "./async-handler";
+import { getRunSummary, SUMMARY_COLUMNS } from "./run-summary";
 
 const router = express.Router();
 
@@ -65,6 +66,15 @@ router.get(
         ),
       });
     }
+
+    // success or failure of every run: a view, so it is not one of the models above
+    const summary = await getRunSummary(ROW_LIMIT);
+    tables.push({
+      name: "run_summary",
+      columns: SUMMARY_COLUMNS,
+      rowCount: summary.length,
+      rows: summary,
+    });
 
     res.json({ takenAt: new Date().toISOString(), rowLimit: ROW_LIMIT, tables });
   })

@@ -5,8 +5,9 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
-  // public: the app tables. testschema: test runs, shared fixtures and results (the app reset does not touch it)
-  schemas  = ["public", "testschema"]
+  // public: the app tables. testdata: the values that tests put in. testrecord: what ran and how it ended
+  // (the app reset touches neither of the two)
+  schemas  = ["public", "testdata", "testrecord"]
 }
 
 // "contacts" is a leftover: there is no friends list any more, so it behaves like "private"
@@ -195,7 +196,7 @@ model BankTransferLog {
   @@schema("public")
 }
 
-// ===== testschema: test runs shared by the Web (Playwright) and the App (Flutter) =====
+// ===== testdata and testrecord: test runs shared by the Web (Playwright) and the App (Flutter) =====
 // One run number line for both platforms. A platform joins the newest number if it has not run it yet,
 // otherwise the server opens newest+1 with new fixtures. Older numbers are closed.
 
@@ -203,7 +204,7 @@ enum TestPlatform {
   web
   app
 
-  @@schema("testschema")
+  @@schema("testrecord")
 }
 
 // server: apps/api. web: the Web screens. app: the App build
@@ -212,7 +213,7 @@ enum VersionPart {
   web
   app
 
-  @@schema("testschema")
+  @@schema("testrecord")
 }
 
 enum TestPerson {
@@ -220,16 +221,16 @@ enum TestPerson {
   B
   C
 
-  @@schema("testschema")
+  @@schema("testdata")
 }
 
-// blocked: stopped midway (or no signal for 10 minutes)
+// blocked: stopped midway (or no signal for 15 minutes)
 enum RunStatus {
   running
   finished
   blocked
 
-  @@schema("testschema")
+  @@schema("testrecord")
 }
 
 // spec: a test file. common: screen actions (tests/e2e/common). api: API tools (tests/e2e/api).
@@ -240,15 +241,17 @@ enum CodeKind {
   api
   fixture
 
-  @@schema("testschema")
+  @@schema("testrecord")
 }
 
+// running: the test has started and no result has come (with a blocked run: where it stopped)
 enum CodeResultStatus {
+  running
   passed
   failed
   skipped
 
-  @@schema("testschema")
+  @@schema("testrecord")
 }
 
 enum ReportResult {
@@ -256,7 +259,7 @@ enum ReportResult {
   failed
   blocked
 
-  @@schema("testschema")
+  @@schema("testrecord")
 }
 
 // One row per run number: the number itself and the values that belong to one test (amounts, a comment).
@@ -282,7 +285,7 @@ model TestFixture {
   appReport  AppTestReport?
 
   @@map("test_fixture")
-  @@schema("testschema")
+  @@schema("testdata")
 }
 
 // Three rows per run number: A, B and C. Every test of the number uses the same three.
@@ -304,7 +307,7 @@ model TestFixturePerson {
 
   @@id([runNo, person])
   @@map("test_fixture_person")
-  @@schema("testschema")
+  @@schema("testdata")
 }
 
 // 0.100, 0.101... for the server, the Web screens and the App build, each with its own line
@@ -319,7 +322,7 @@ model TestVersion {
   @@id([part, version])
   @@unique([part, major, fingerprint])
   @@map("test_version")
-  @@schema("testschema")
+  @@schema("testrecord")
 }
 
 // Internal, for the run itself: who runs a number now, joining it, and the 10-minute rule. Not a result.
@@ -343,7 +346,7 @@ model RunProgress {
 
   @@id([runNo, platform])
   @@map("run_progress")
-  @@schema("testschema")
+  @@schema("testrecord")
 }
 
 // How the Web tests ran on the fixtures of a number: one row for a test (kind "spec") and one for every tool it called
@@ -368,7 +371,7 @@ model WebTestRecord {
   @@index([runNo, kind])
   @@index([testCase])
   @@map("web_test_record")
-  @@schema("testschema")
+  @@schema("testrecord")
 }
 
 // How the App tests ran on the fixtures of a number: one row for a test (kind "spec") and one for every tool it called
@@ -393,12 +396,12 @@ model AppTestRecord {
   @@index([runNo, kind])
   @@index([testCase])
   @@map("app_test_record")
-  @@schema("testschema")
+  @@schema("testrecord")
 }
 
 // The finished report of a number on the Web, written once, when the run ends. No row: it has not ended.
 // true / false: all code of that kind passed / something failed. Empty: none ran, or the run was blocked.
-// The final result of both platforms is the view testschema.final_test_report (see the migration).
+// The final result of both platforms is the view testrecord.final_test_report (see the migration).
 model WebTestReport {
   runNo      Int          @id @map("run_no")
   specOk     Boolean?     @map("spec_ok")
@@ -410,12 +413,12 @@ model WebTestReport {
   fixture TestFixture @relation(fields: [runNo], references: [runNo], onDelete: Restrict)
 
   @@map("web_test_report")
-  @@schema("testschema")
+  @@schema("testrecord")
 }
 
 // The finished report of a number on the App, written once, when the run ends. No row: it has not ended.
 // true / false: all code of that kind passed / something failed. Empty: none ran, or the run was blocked.
-// The final result of both platforms is the view testschema.final_test_report (see the migration).
+// The final result of both platforms is the view testrecord.final_test_report (see the migration).
 model AppTestReport {
   runNo      Int          @id @map("run_no")
   specOk     Boolean?     @map("spec_ok")
@@ -427,7 +430,92 @@ model AppTestReport {
   fixture TestFixture @relation(fields: [runNo], references: [runNo], onDelete: Restrict)
 
   @@map("app_test_report")
-  @@schema("testschema")
+  @@schema("testrecord")
+}
+
+// ---- Single runs: "pnpm test" (a part or all, no run number, random values). One row for a run, one for every test
+// and tool. The view testrecord.run_summary gives success or failure for numbered and single runs.
+
+model WebSingleRun {
+  id               Int           @id @default(autoincrement())
+  device           String?
+  status           RunStatus     @default(running)
+  result           ReportResult?
+  startedAt        DateTime      @default(now()) @map("started_at")
+  lastSignalAt     DateTime      @default(now()) @map("last_signal_at")
+  finishedAt       DateTime?     @map("finished_at")
+  serverVersion    String?       @map("server_version")
+  serverVersionEnd String?       @map("server_version_end")
+  targetVersion    String?       @map("target_version")
+  testCommit       String?       @map("test_commit")
+  testDirty        Boolean?      @map("test_dirty")
+
+  records WebSingleRecord[]
+
+  @@map("web_single_run")
+  @@schema("testrecord")
+}
+
+model WebSingleRecord {
+  id           Int              @id @default(autoincrement())
+  singleRunId  Int              @map("single_run_id")
+  kind         CodeKind
+  testCase     String           @map("test_case")
+  name         String
+  file         String
+  parentId     Int?             @map("parent_id")
+  status       CodeResultStatus
+  attempt      Int              @default(1)
+  errorMessage String?          @map("error_message")
+  startedAt    DateTime         @map("started_at")
+  durationMs   Int              @map("duration_ms")
+
+  run WebSingleRun @relation(fields: [singleRunId], references: [id], onDelete: Restrict)
+
+  @@index([singleRunId])
+  @@map("web_single_record")
+  @@schema("testrecord")
+}
+
+model AppSingleRun {
+  id               Int           @id @default(autoincrement())
+  device           String?
+  status           RunStatus     @default(running)
+  result           ReportResult?
+  startedAt        DateTime      @default(now()) @map("started_at")
+  lastSignalAt     DateTime      @default(now()) @map("last_signal_at")
+  finishedAt       DateTime?     @map("finished_at")
+  serverVersion    String?       @map("server_version")
+  serverVersionEnd String?       @map("server_version_end")
+  targetVersion    String?       @map("target_version")
+  testCommit       String?       @map("test_commit")
+  testDirty        Boolean?      @map("test_dirty")
+
+  records AppSingleRecord[]
+
+  @@map("app_single_run")
+  @@schema("testrecord")
+}
+
+model AppSingleRecord {
+  id           Int              @id @default(autoincrement())
+  singleRunId  Int              @map("single_run_id")
+  kind         CodeKind
+  testCase     String           @map("test_case")
+  name         String
+  file         String
+  parentId     Int?             @map("parent_id")
+  status       CodeResultStatus
+  attempt      Int              @default(1)
+  errorMessage String?          @map("error_message")
+  startedAt    DateTime         @map("started_at")
+  durationMs   Int              @map("duration_ms")
+
+  run AppSingleRun @relation(fields: [singleRunId], references: [id], onDelete: Restrict)
+
+  @@index([singleRunId])
+  @@map("app_single_record")
+  @@schema("testrecord")
 }
 
 // ---- The demo in the browser (what visitors did). Nothing to do with the run numbers above.
@@ -436,7 +524,7 @@ enum DemoRunMode {
   all
   partial
 
-  @@schema("testschema")
+  @@schema("testrecord")
 }
 
 enum DemoRunStatus {
@@ -446,7 +534,7 @@ enum DemoRunStatus {
   failed // a test failed
   stopped // the visitor stopped it, closed the page, or is gone
 
-  @@schema("testschema")
+  @@schema("testrecord")
 }
 
 enum DemoStopReason {
@@ -454,7 +542,7 @@ enum DemoStopReason {
   closed
   lost // no signal for a while
 
-  @@schema("testschema")
+  @@schema("testrecord")
 }
 
 // One demo of one visitor. It is going on only while endedAt is empty.
@@ -472,7 +560,7 @@ model DemoRun {
 
   @@index([status, lastSignalAt])
   @@map("demo_run")
-  @@schema("testschema")
+  @@schema("testrecord")
 }
 
 // One test that a demo played. skipped: it was left before its end.
@@ -490,5 +578,5 @@ model DemoTestRecord {
 
   @@index([demoRunId])
   @@map("demo_test_record")
-  @@schema("testschema")
+  @@schema("testrecord")
 }

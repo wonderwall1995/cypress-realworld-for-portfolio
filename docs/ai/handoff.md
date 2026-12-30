@@ -1,5 +1,19 @@
 # 인수인계
 
+## 2026-12-31 Claude — REQ-0010 테스트 데이터·레코드 스키마 분리
+
+- 작업·세션: [REQ-0010](tasks/REQ-0010/README.md), [세션](tasks/REQ-0010/sessions/2026-12-30_141206_UTC_claude_2174a43c.md).
+- 목표: testdata·testrecord 분리, 시작·개별 실행 기록, 실행별 총괄 성공·실패 조회.
+- 진행 상태: 구현 완료, main 대상 PR. 기준 main 74325f8bd0a054b21c1b72d5e1190097d7fadd42.
+- 결정 사항: DEC-0001.
+- 완료한 변경: apps/api 마이그레이션 2개·기록·조회, tests 기록기, playwright.config.ts, docs/fixture-prisma-guide.md 3.19절.
+- 미커밋 파일·사용자 기존 변경: docs/ai/verification.json(자동 생성)은 커밋하지 않는다.
+- 검증 명령·결과: API 단위 275 통과·기존 9 실패, tsc·eslint 통과, 임시 DB E2E(pnpm test 2건, test:run 12건) 통과. harness verify는 기존 보안 발견으로 실패.
+- 미검증 항목·제약: 배포 서버·기존 개발 DB 마이그레이션, Ctrl+C·강제 종료, 60초 타이머 실서버, firefox·mobile-chrome, feat/loan 병합.
+- 시도했지만 안 된 것: 성공 전용 표는 만들지 않았다(뷰로 충분).
+- 남은 작업: 마이그레이션 적용 DB는 testschema를 쓰는 예전 코드와 맞지 않으므로 함께 올린다. App REQ-0008은 이 PR 뒤에 병합한다.
+- 다음 시작점: PR 검토·병합.
+
 ## 2026-12-17 Codex — REQ-0002 README 불필요한 서술 삭제
 
 - 작업·세션: [REQ-0002](tasks/REQ-0002/README.md), [Codex 세션](tasks/REQ-0002/sessions/2026-12-17_053703_UTC_codex_9b6e8d4a.md).

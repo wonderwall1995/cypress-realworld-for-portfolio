@@ -1,5 +1,5 @@
 /**
- * What visitors did with the demo (schema testschema): one row for every demo that was started (demo_run) and one for
+ * What visitors did with the demo (schema testrecord): one row for every demo that was started (demo_run) and one for
  * every test it played (demo_test_record). It has nothing to do with the run numbers of the real Playwright.
  *
  * A demo lives in the visitor's browser, so the server cannot see its end. Three things tell it:
@@ -40,7 +40,7 @@ export const startDemo = async (mode: DemoRunMode, now = new Date()) => {
 
 /** Finds the demo, locked until the end of the transaction, when the token is right. */
 const ownDemo = async (tx: DbClient, id: number, token: string) => {
-  await tx.$queryRaw`SELECT 1 FROM testschema.demo_run WHERE id = ${id} FOR UPDATE`;
+  await tx.$queryRaw`SELECT 1 FROM testrecord.demo_run WHERE id = ${id} FOR UPDATE`;
   const run = await tx.demoRun.findUnique({ where: { id } });
   const right =
     run && timingSafeEqual(Buffer.from(run.tokenHash, "hex"), Buffer.from(digest(token), "hex"));
