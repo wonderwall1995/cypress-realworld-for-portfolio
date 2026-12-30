@@ -246,10 +246,10 @@ POST /api/testRuns/5/results
 - `final_test_report.same_server`: Web과 App의 시작과 끝, 네 번의 서버 버전이 모두 같으면 true. **버전을 사람이 적으므로, 서버 코드를 고치고 버전을 올리지 않으면 코드가 달라도 true가 된다.** 그때는 경고(`code_changed`)만 나온다. 번호에는 지문을 저장하지 않으므로 나중에 알 수 없다.
 - 버전이 다르다는 것은 알려 주지만, 결과가 달라진 원인은 알려 주지 않는다.
 
-### 3.19 테스트 시작 기록, 개별 실행, 성공 판정 (2026-12-30)
+### 3.19 테스트 시작 기록과 성공 판정 (2026-12-30)
 
 - 테스트가 시작하면 `status = running`인 줄을 먼저 만들고, 결과가 오면 그 줄을 채운다. 보내기는 테스트를 멈추지 않는다. 중단된 실행에 남은 `running` 줄이 끊긴 지점이다. 시작과 결과를 모두 보내지 못하면 그 테스트의 줄은 없다.
-- 개별 실행(`pnpm test`, 일부 또는 전체)도 기록한다: `web_single_run`·`web_single_record`(App은 `app_`). 번호와 Fixture는 없다. `TEST_RUN_SECRET`이 없거나 서버가 열어 주지 않으면 테스트만 돌고 기록하지 않는다(GitHub Actions가 그렇다). chromium이 아닌 브라우저의 테스트 이름에는 ` [firefox]`처럼 붙는다.
+- 일부 실행(`pnpm test`)은 기록하지 않는다(3.6). 개별 실행 테이블은 만들었다가 없앴다(2026-12-31).
 - 조회: 뷰 `testrecord.run_summary`(DB 탭의 `run_summary`, `GET /api/testRuns/summary`). 실행마다 한 줄이고, 테스트 하나하나는 record 표에 실패까지 모두 있다.
 - `success`: 결과가 passed이고, 커밋한 테스트 코드로 돌았고, 시작과 끝의 서버 버전이 같을 때만 true다. 아니면 `reason`에 이유가 있다.
 - 테스트 하나의 제한 시간은 Web 8분(App 13분), 신호가 없으면 Blocked로 바꾸는 시간은 15분이다.

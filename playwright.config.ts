@@ -27,9 +27,6 @@ if (
 export const TEST_RUN_SERVER = process.env.TEST_RUN_SERVER || BASE_URL;
 export const TEST_RUN_FILE = join(__dirname, "test-results", "test-run.json"); // git-ignored, emptied by every run
 export const TEST_RESULTS_FILE = join(__dirname, "test-results", "test-run-results.jsonl"); // the same
-// A single run (plain "pnpm test") is recorded too: its id, and how many tests it was to play
-export const SINGLE_RUN_FILE = join(__dirname, "test-results", "single-run.json");
-export const SINGLE_PLAN_FILE = join(__dirname, "test-results", "single-run-plan.json");
 // Every worker reads this config when it starts, after the starter has written the file
 if (NUMBERED && existsSync(TEST_RUN_FILE)) {
   process.env.TEST_RUN_FIXTURES = JSON.stringify(
@@ -43,9 +40,6 @@ export default defineConfig({
   // Shared code (common/), API tools (api/) and fixture code (fixture/) have no .spec in the name: tests import them, they are not tests.
   // testcode.template.ts is not a test either: it is the template of a new test file.
   timeout: 8 * 60_000, // the default time limit of one test: 8 minutes (Playwright's own default is 30 seconds)
-  // the numbered run has its own starter and finisher specs; here the single run is opened and ended
-  globalSetup: NUMBERED ? undefined : "./tests/single-run-setup.ts",
-  globalTeardown: NUMBERED ? undefined : "./tests/single-run-teardown.ts",
   fullyParallel: false, // the app shares one PostgreSQL database, so run tests one at a time
   forbidOnly: CI,
   // a numbered run never retries: a user name belongs to one number, so a second try could not sign up again
@@ -54,7 +48,7 @@ export default defineConfig({
   reporter: [
     CI ? ["github"] : ["list"],
     ["html", { open: "never" }],
-    ["./tests/test-run-reporter.ts"],
+    ...(NUMBERED ? ([["./tests/test-run-reporter.ts"]] as [string][]) : []),
   ],
   use: {
     baseURL: BASE_URL,

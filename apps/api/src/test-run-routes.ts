@@ -7,7 +7,6 @@ import { body, param, query } from "express-validator";
 import { asyncHandler } from "./async-handler";
 import { validateMiddleware } from "./helpers";
 import { getRunResults, MAX_STEPS, recordResult, recordStart } from "./test-result-db";
-import { endSingleRun, startSingleRun } from "./single-run-db";
 import { getRunSummary } from "./run-summary";
 import { getTestRunSecret, hasTestRunSecret } from "./test-run-secret";
 import { VERSION_PATTERN } from "./test-version-db";
@@ -94,58 +93,12 @@ const resultBody = [
   ...codeOutcome(""),
   ...codeOutcome("steps.*."),
 ];
-const idInPath = param("id").isInt({ min: 1, max: 2_147_483_647 }).toInt();
 
-// GET /testRuns/summary - every run, numbered and single, with its success or failure
+// GET /testRuns/summary - every numbered run with its success or failure
 router.get(
   "/summary",
   asyncHandler(async (_req, res) => {
     res.status(200).json({ runs: await getRunSummary(500) });
-  })
-);
-
-// POST /testRuns/single { platform, device?, code? } - a run without a number ("pnpm test")
-router.post(
-  "/single",
-  validateMiddleware(runBody),
-  asyncHandler(async (req, res) => {
-    const { platform, device, code } = req.body;
-    res.status(201).json(await startSingleRun(platform, device, code));
-  })
-);
-
-router.post(
-  "/single/:id/starts",
-  validateMiddleware([idInPath, ...startBody]),
-  asyncHandler(async (req, res) => {
-    const ref = { singleId: Number(req.params.id) };
-    const answer = await recordStart(ref, req.body.platform, req.body);
-    res.status(answer.stored > 0 ? 201 : 200).json(answer);
-  })
-);
-
-router.post(
-  "/single/:id/results",
-  validateMiddleware([idInPath, ...resultBody]),
-  asyncHandler(async (req, res) => {
-    const ref = { singleId: Number(req.params.id) };
-    const answer = await recordResult(ref, req.body.platform, req.body);
-    res.status(answer.stored > 0 ? 201 : 200).json(answer);
-  })
-);
-
-// POST /testRuns/single/:id/finish | block { platform, planned? } - planned: how many tests the run was to play
-router.post(
-  "/single/:id/:event(finish|block)",
-  validateMiddleware([
-    idInPath,
-    platformInBody,
-    body("planned").optional().isInt({ min: 0, max: 10_000 }).toInt(),
-  ]),
-  asyncHandler(async (req, res) => {
-    const { platform, planned } = req.body;
-    const event = req.params.event as "finish" | "block";
-    res.status(200).json(await endSingleRun(Number(req.params.id), platform, event, planned));
   })
 );
 
@@ -154,8 +107,7 @@ router.post(
   "/:runNo/starts",
   validateMiddleware([runNoInPath, ...startBody]),
   asyncHandler(async (req, res) => {
-    const ref = { runNo: Number(req.params.runNo) };
-    const answer = await recordStart(ref, req.body.platform, req.body);
+    const answer = await recordStart(Number(req.params.runNo), req.body.platform, req.body);
     res.status(answer.stored > 0 ? 201 : 200).json(answer);
   })
 );

@@ -36,21 +36,12 @@ export const changeRuns = <T>(now: Date, change: (tx: DbClient) => Promise<T>): 
         },
       });
       for (const run of dead) await endRun(tx, run, "blocked", now, null);
-      const silent = {
-        where: {
-          status: "running" as const,
-          lastSignalAt: { lt: new Date(now.getTime() - SIGNAL_LIMIT_MS) },
-        },
-        data: { status: "blocked" as const, result: "blocked" as const },
-      };
-      await tx.webSingleRun.updateMany(silent);
-      await tx.appSingleRun.updateMany(silent);
       return change(tx);
     },
     { maxWait: 15_000, timeout: 15_000 }
   );
 
-export const serverVersionNow = (tx: DbClient, now: Date) =>
+const serverVersionNow = (tx: DbClient, now: Date) =>
   useVersion(tx, "server", SERVER_VERSION, SERVER_FINGERPRINT, now);
 
 const warningsOf = (...used: UsedVersion[]): VersionWarning[] =>
