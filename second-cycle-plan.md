@@ -1,7 +1,7 @@
 # Second cycle plan: regression E2E with past fixture values
 
 - Written 2026-11-23, rewritten 2026-11-24 for the new tables and the connected specs. Branch `feat/test-structure`.
-- Status: step 1 is done. **Steps 2 to 4 are not built.** Building starts only when the owner says so.
+- Status: step 1 is done. **Replaced on 2026-12-31 (REQ-0011):** instead of steps 2 to 4, `pnpm test:regression` runs its own journey with chosen past fixtures. See section 3.13 of the guide below.
 - The rules of run numbers, fixtures, records and versions are in `docs/fixture-prisma-guide.md`. This file does not repeat them.
 - This repository is public. Do not write secrets, addresses of servers, or passwords here.
 

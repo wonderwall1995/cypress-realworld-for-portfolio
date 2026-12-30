@@ -1,5 +1,20 @@
 # 인수인계
 
+## 2026-12-31 Claude — REQ-0011 리그레션 테스트 구조
+
+- 작업·세션: [REQ-0011](tasks/REQ-0011/README.md), [세션](tasks/REQ-0011/sessions/2026-12-30_191221_UTC_claude_b9524060.md).
+- 목표: 과거 실행 번호의 Fixture를 골라 리그레션을 돌린다.
+- 작업 폴더·브랜치·기준 커밋: worktree, `feat/regression`, main `dcd9935`.
+- 진행 상태: 구현 완료, main 대상 PR.
+- 결정 사항: DEC-0002.
+- 완료한 변경: `tests/regression/`, `pnpm test:regression`, 문서. 버전 서버 0.102 → 0.104, Web 0.106 → 0.108.
+- 미커밋 파일·사용자 기존 변경: `docs/ai/verification.json`이 있으면 커밋하지 않는다.
+- 검증 명령·결과: 임시 DB에서 `pnpm test:run` 12건, `pnpm test:regression` 4벌 통과. 앱을 일부러 망가뜨리면 실패.
+- 미검증 항목·제약: EC2의 실제 기록, 구간을 채우는 자리의 실제 실행.
+- 시도했지만 안 된 것: 없음.
+- 남은 작업: PR 병합(사용자). 서버는 병합 뒤 DB 백업, `pnpm server:up`.
+- 다음 시작점: EC2 업데이트 뒤 실제 기록으로 `pnpm test:regression`.
+
 ## 2026-12-31 Claude — REQ-0010 테스트 데이터·레코드 스키마 분리
 
 - 작업·세션: [REQ-0010](tasks/REQ-0010/README.md), [세션](tasks/REQ-0010/sessions/2026-12-30_141206_UTC_claude_2174a43c.md).
